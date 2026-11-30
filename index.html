@@ -298,20 +298,6 @@
     .p-green { background: var(--ok-bg); color: var(--ok); }
     .p-neutral { background: var(--surface-alt); color: var(--muted); }
 
-    .grid-2 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-      gap: 12px;
-    }
-
-    .subcard {
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 12px;
-      background: #fcfdfe;
-    }
-
-    /* Modal */
     dialog {
       border: 1px solid var(--border);
       border-radius: var(--radius);
@@ -389,9 +375,9 @@
     <div class="brand">
       <div class="brand-title">
         <span data-i18n="appTitle">Sys Admin</span>
-        <span id="netBadge" class="badge-net" data-i18n="online">Online</span>
+        <span id="netBadge" class="badge-net" data-i18n="online">Terhubung</span>
       </div>
-      <div class="brand-sub" data-i18n="facilitySub">Standar Operasional Klinis & Logistik</div>
+      <div class="brand-sub" data-i18n="facilitySub">Operasional Klinis, Logistik & Rujukan</div>
     </div>
 
     <div class="header-controls">
@@ -400,13 +386,11 @@
         <button class="lang-btn" data-lang="en">EN</button>
         <button class="lang-btn" data-lang="zh">中文</button>
       </div>
-      <button id="exportBtn" class="btn" type="button" data-i18n="exportJson">Ekspor JSON</button>
-      <button id="resetBtn" class="btn btn-danger" type="button" data-i18n="resetDemo">Reset Data</button>
+      <button id="resetBtn" class="btn btn-danger" type="button" data-i18n="resetData">Reset Data</button>
     </div>
   </header>
 
   <main>
-    <!-- KPI Summary -->
     <section class="kpi-grid" aria-label="Key metrics">
       <div class="kpi-card">
         <div class="kpi-label" data-i18n="kpiBeds">Ketersediaan Bed</div>
@@ -414,28 +398,27 @@
         <div class="kpi-meta" id="kpiBedsMeta">-</div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-label" data-i18n="kpiTriage">Pasien Aktif & Triase</div>
+        <div class="kpi-label" data-i18n="kpiTriage">Pasien Aktif</div>
         <div class="kpi-value" id="kpiPatientsVal">-</div>
         <div class="kpi-meta" id="kpiPatientsMeta">-</div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-label" data-i18n="kpiStock">Stok Kritis / Cold-Chain</div>
+        <div class="kpi-label" data-i18n="kpiStock">Stok Kritis</div>
         <div class="kpi-value" id="kpiStockVal">-</div>
         <div class="kpi-meta" id="kpiStockMeta">-</div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-label" data-i18n="kpiStaff">Staf Bertugas (Shift)</div>
+        <div class="kpi-label" data-i18n="kpiStaff">Staf Shift Ini</div>
         <div class="kpi-value" id="kpiStaffVal">-</div>
         <div class="kpi-meta" id="kpiStaffMeta">-</div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-label" data-i18n="kpiReferrals">Rujukan & Evakuasi</div>
+        <div class="kpi-label" data-i18n="kpiReferrals">Rujukan Aktif</div>
         <div class="kpi-value" id="kpiRefVal">-</div>
         <div class="kpi-meta" id="kpiRefMeta">-</div>
       </div>
     </section>
 
-    <!-- Navigation Tabs -->
     <nav class="tabs" role="tablist">
       <button class="tab-btn active" data-tab="triage" role="tab" data-i18n="tabTriage">Triase & Pasien</button>
       <button class="tab-btn" data-tab="beds" role="tab" data-i18n="tabBeds">Manajemen Bed</button>
@@ -444,11 +427,9 @@
       <button class="tab-btn" data-tab="staff" role="tab" data-i18n="tabStaff">SDM & Shift</button>
     </nav>
 
-    <!-- Dynamic Tab Content -->
     <section id="tabContent" class="panel"></section>
   </main>
 
-  <!-- Generic Modal -->
   <dialog id="formDialog">
     <form id="modalForm" method="dialog">
       <div class="modal-head">
@@ -470,8 +451,7 @@
         facilitySub: "RSUD Daerah Terpencil · Operasional Klinis, Logistik & Rujukan",
         online: "Terhubung",
         offline: "Mode Offline (Lokal)",
-        exportJson: "Ekspor JSON",
-        resetDemo: "Reset Data",
+        resetData: "Reset Data",
         kpiBeds: "Ketersediaan Bed",
         kpiTriage: "Pasien Aktif",
         kpiStock: "Stok Kritis",
@@ -484,6 +464,7 @@
         tabStaff: "SDM & Shift",
         searchPlaceholder: "Cari nama, ID, atau unit...",
         addPatient: "+ Registrasi Pasien",
+        addBed: "+ Tambah Bed",
         addSupply: "+ Tambah Item",
         addReferral: "+ Buat Rujukan",
         addStaff: "+ Atur Shift",
@@ -491,6 +472,7 @@
         cancel: "Batal",
         colId: "ID",
         colName: "Nama / Item",
+        colPatient: "Pasien",
         colTriage: "Triase",
         colWard: "Bangsal / Unit",
         colStatus: "Status",
@@ -517,17 +499,15 @@
         advanceStatus: "Update Status",
         adjustStock: "-1 Pakai",
         restock: "+10 Stok",
-        emptyData: "Belum ada data tercatat.",
-        confirmReset: "Reset semua data ke kondisi awal?",
-        savedToast: "Tersimpan secara lokal."
+        emptyData: "Belum ada data. Klik tombol tambah untuk memulai.",
+        confirmReset: "Hapus seluruh data dan kosongkan penyimpanan lokal?"
       },
       en: {
         appTitle: "RemoteCare Hospital Admin",
         facilitySub: "Remote Rural Hospital · Clinical Ops, Supply Chain & Referrals",
         online: "Online",
         offline: "Offline Mode (Local)",
-        exportJson: "Export JSON",
-        resetDemo: "Reset Data",
+        resetData: "Reset Data",
         kpiBeds: "Available Beds",
         kpiTriage: "Active Patients",
         kpiStock: "Critical Stock",
@@ -540,6 +520,7 @@
         tabStaff: "Staff & Shifts",
         searchPlaceholder: "Search name, ID, or ward...",
         addPatient: "+ Register Patient",
+        addBed: "+ Add Bed",
         addSupply: "+ Add Item",
         addReferral: "+ New Referral",
         addStaff: "+ Assign Shift",
@@ -547,6 +528,7 @@
         cancel: "Cancel",
         colId: "ID",
         colName: "Name / Item",
+        colPatient: "Patient",
         colTriage: "Triage",
         colWard: "Ward / Unit",
         colStatus: "Status",
@@ -573,17 +555,15 @@
         advanceStatus: "Advance Status",
         adjustStock: "-1 Use",
         restock: "+10 Restock",
-        emptyData: "No records found.",
-        confirmReset: "Reset all data back to initial seed?",
-        savedToast: "Saved locally."
+        emptyData: "No data yet. Click add to create a record.",
+        confirmReset: "Delete all data and clear local storage?"
       },
       zh: {
         appTitle: "偏远医院管理后台",
         facilitySub: "偏远地区医院 · 临床运营、物资冷链与转诊调度",
         online: "在线",
         offline: "离线模式（本地）",
-        exportJson: "导出 JSON",
-        resetDemo: "重置数据",
+        resetData: "重置数据",
         kpiBeds: "可用床位",
         kpiTriage: "在院患者",
         kpiStock: "紧缺/冷链预警",
@@ -596,6 +576,7 @@
         tabStaff: "人员与排班",
         searchPlaceholder: "搜索姓名、编号或科室...",
         addPatient: "+ 登记患者",
+        addBed: "+ 添加床位",
         addSupply: "+ 添加物资",
         addReferral: "+ 新建转诊",
         addStaff: "+ 安排排班",
@@ -603,6 +584,7 @@
         cancel: "取消",
         colId: "编号",
         colName: "姓名 / 项目",
+        colPatient: "患者",
         colTriage: "分诊级别",
         colWard: "病区 / 科室",
         colStatus: "状态",
@@ -629,48 +611,24 @@
         advanceStatus: "更新状态",
         adjustStock: "-1 出库",
         restock: "+10 入库",
-        emptyData: "暂无记录。",
-        confirmReset: "确定将所有数据重置为初始示例吗？",
-        savedToast: "已保存至本地。"
+        emptyData: "暂无数据，请点击添加按钮录入。",
+        confirmReset: "确定清空所有数据并清除本地存储吗？"
       }
     };
 
-    const SEED_DATA = {
-      lang: "id",
-      activeTab: "triage",
-      patients: [
-        { id: "PT-104", name: "Budi Santoso", triage: "red", ward: "IGD / Trauma", status: "active" },
-        { id: "PT-105", name: "Siti Aminah", triage: "amber", ward: "Maternitas", status: "active" },
-        { id: "PT-106", name: "Lin Wei (林伟)", triage: "amber", ward: "Rawat Inap A", status: "active" },
-        { id: "PT-107", name: "Yohanes K.", triage: "green", ward: "Poli Umum", status: "active" }
-      ],
-      beds: [
-        { id: "BD-01", ward: "IGD / Resuscitation", status: "occupied", patient: "PT-104" },
-        { id: "BD-02", ward: "IGD / Resuscitation", status: "free", patient: "-" },
-        { id: "BD-03", ward: "Maternitas", status: "occupied", patient: "PT-105" },
-        { id: "BD-04", ward: "Maternitas", status: "cleaning", patient: "-" },
-        { id: "BD-05", ward: "Rawat Inap A", status: "occupied", patient: "PT-106" },
-        { id: "BD-06", ward: "Rawat Inap A", status: "free", patient: "-" }
-      ],
-      supplies: [
-        { id: "MED-01", name: "Vaksin / Oxytocin Cold-Chain", qty: 14, min: 20, storage: "2°C - 8°C" },
-        { id: "MED-02", name: "Epinephrine Inj. 1mg/mL", qty: 8, min: 15, storage: "15°C - 25°C" },
-        { id: "MED-03", name: "Cairan Ringer Laktat 500mL", qty: 65, min: 30, storage: "Room Dry" },
-        { id: "MED-04", name: "Oksigen Konsentrator / Tabung", qty: 4, min: 5, storage: "Med-Gas Bay" }
-      ],
-      referrals: [
-        { id: "RF-201", patient: "PT-104 (Budi Santoso)", dest: "RSUD Provinsi · Ambulans 4x4", status: "enroute" },
-        { id: "RF-202", patient: "PT-105 (Siti Aminah)", dest: "RS Rujukan Regional · Medevac", status: "pending" }
-      ],
-      staff: [
-        { id: "ST-01", name: "dr. Clara Wijaya", role: "Dokter Jaga / Shift Pagi", status: "onduty" },
-        { id: "ST-02", name: "Ns. Hendra Pratama", role: "Perawat Triase / Shift Pagi", status: "onduty" },
-        { id: "ST-03", name: "Apt. Mei Ling (梅玲)", role: "Apoteker Cold-Chain / Siang", status: "oncall" },
-        { id: "ST-04", name: "Rahmat Hidayat", role: "Driver Ambulans 4x4 / Siaga", status: "onduty" }
-      ]
-    };
+    function createEmptyState(lang = "id", activeTab = "triage") {
+      return {
+        lang,
+        activeTab,
+        patients: [],
+        beds: [],
+        supplies: [],
+        referrals: [],
+        staff: []
+      };
+    }
 
-    const STORAGE_KEY = "remotecare_admin_v1";
+    const STORAGE_KEY = "remotecare_admin_v2";
     let state = loadState();
     let searchQuery = "";
     let modalMode = null;
@@ -678,10 +636,18 @@
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return structuredClone(SEED_DATA);
-        return { ...structuredClone(SEED_DATA), ...JSON.parse(raw) };
+        if (!raw) return createEmptyState();
+        const parsed = JSON.parse(raw);
+        return {
+          ...createEmptyState(parsed.lang || "id", parsed.activeTab || "triage"),
+          patients: Array.isArray(parsed.patients) ? parsed.patients : [],
+          beds: Array.isArray(parsed.beds) ? parsed.beds : [],
+          supplies: Array.isArray(parsed.supplies) ? parsed.supplies : [],
+          referrals: Array.isArray(parsed.referrals) ? parsed.referrals : [],
+          staff: Array.isArray(parsed.staff) ? parsed.staff : []
+        };
       } catch {
-        return structuredClone(SEED_DATA);
+        return createEmptyState();
       }
     }
 
@@ -720,8 +686,9 @@
 
     function renderKPIs() {
       const freeBeds = state.beds.filter((b) => b.status === "free").length;
+      const occupiedBeds = state.beds.filter((b) => b.status === "occupied").length;
       document.getElementById("kpiBedsVal").textContent = `${freeBeds}/${state.beds.length}`;
-      document.getElementById("kpiBedsMeta").textContent = `${state.beds.filter((b) => b.status === "occupied").length} ${t("bedOccupied").toLowerCase()}`;
+      document.getElementById("kpiBedsMeta").textContent = `${occupiedBeds} ${t("bedOccupied").toLowerCase()}`;
 
       const activePt = state.patients.filter((p) => p.status === "active").length;
       const redPt = state.patients.filter((p) => p.status === "active" && p.triage === "red").length;
@@ -730,15 +697,15 @@
 
       const lowStock = state.supplies.filter((s) => s.qty <= s.min).length;
       document.getElementById("kpiStockVal").textContent = lowStock;
-      document.getElementById("kpiStockMeta").textContent = `${state.supplies.length} items tracked`;
+      document.getElementById("kpiStockMeta").textContent = `${state.supplies.length} items`;
 
       const onDuty = state.staff.filter((s) => s.status === "onduty").length;
       document.getElementById("kpiStaffVal").textContent = onDuty;
-      document.getElementById("kpiStaffMeta").textContent = `${state.staff.length} total roster`;
+      document.getElementById("kpiStaffMeta").textContent = `${state.staff.length} total`;
 
       const activeRef = state.referrals.filter((r) => r.status !== "completed").length;
       document.getElementById("kpiRefVal").textContent = activeRef;
-      document.getElementById("kpiRefMeta").textContent = `${state.referrals.length} total logs`;
+      document.getElementById("kpiRefMeta").textContent = `${state.referrals.length} total`;
     }
 
     function matchesSearch(obj) {
@@ -801,6 +768,7 @@
             <h2 class="panel-title">${t("tabBeds")}</h2>
             <div class="toolbar">
               <input class="search-input" id="searchBox" value="${escapeHtml(searchQuery)}" placeholder="${escapeHtml(t("searchPlaceholder"))}" />
+              <button class="btn btn-primary" id="openAddBtn">${t("addBed")}</button>
             </div>
           </div>
           <div class="table-wrap">
@@ -810,12 +778,12 @@
                   <th>${t("colId")}</th>
                   <th>${t("colWard")}</th>
                   <th>${t("colStatus")}</th>
-                  <th>${t("colName")}</th>
+                  <th>${t("colPatient")}</th>
                   <th>${t("colAction")}</th>
                 </tr>
               </thead>
               <tbody>
-                ${rows.map((b) => {
+                ${rows.length ? rows.map((b) => {
                   const cls = b.status === "free" ? "p-green" : b.status === "occupied" ? "p-red" : "p-amber";
                   const lbl = b.status === "free" ? t("bedFree") : b.status === "occupied" ? t("bedOccupied") : t("bedCleaning");
                   return `
@@ -823,11 +791,11 @@
                       <td><strong>${escapeHtml(b.id)}</strong></td>
                       <td>${escapeHtml(b.ward)}</td>
                       <td><span class="pill ${cls}">${lbl}</span></td>
-                      <td>${escapeHtml(b.patient)}</td>
+                      <td>${escapeHtml(b.patient || "-")}</td>
                       <td><button class="btn" onclick="cycleBed('${b.id}')">${t("toggleBed")}</button></td>
                     </tr>
                   `;
-                }).join("")}
+                }).join("") : `<tr><td colspan="5" class="empty">${t("emptyData")}</td></tr>`}
               </tbody>
             </table>
           </div>
@@ -890,7 +858,7 @@
               <thead>
                 <tr>
                   <th>${t("colId")}</th>
-                  <th>${t("colName")}</th>
+                  <th>${t("colPatient")}</th>
                   <th>${t("colDest")}</th>
                   <th>${t("colStatus")}</th>
                   <th>${t("colAction")}</th>
@@ -974,7 +942,6 @@
       if (addBtn) addBtn.addEventListener("click", openAddModal);
     }
 
-    // Actions
     window.togglePatientStatus = function (id) {
       const p = state.patients.find((x) => x.id === id);
       if (!p) return;
@@ -1024,7 +991,6 @@
       renderTab();
     };
 
-    // Modal handling
     const dialog = document.getElementById("formDialog");
     const modalFields = document.getElementById("modalFields");
     const modalTitle = document.getElementById("modalTitle");
@@ -1038,31 +1004,45 @@
           <div class="field"><label>${t("colTriage")}</label>
             <select name="triage">
               <option value="red">${t("triageRed")}</option>
-              <option value="amber" selected>${t("triageAmber")}</option>
+              <option value="amber">${t("triageAmber")}</option>
               <option value="green">${t("triageGreen")}</option>
             </select>
           </div>
-          <div class="field"><label>${t("colWard")}</label><input name="ward" value="IGD / Rawat Inap" required /></div>
+          <div class="field"><label>${t("colWard")}</label><input name="ward" required /></div>
+        `;
+      } else if (modalMode === "beds") {
+        modalTitle.textContent = t("addBed");
+        modalFields.innerHTML = `
+          <div class="field"><label>${t("colId")}</label><input name="code" required /></div>
+          <div class="field"><label>${t("colWard")}</label><input name="ward" required /></div>
+          <div class="field"><label>${t("colStatus")}</label>
+            <select name="status">
+              <option value="free">${t("bedFree")}</option>
+              <option value="occupied">${t("bedOccupied")}</option>
+              <option value="cleaning">${t("bedCleaning")}</option>
+            </select>
+          </div>
+          <div class="field"><label>${t("colPatient")}</label><input name="patient" /></div>
         `;
       } else if (modalMode === "pharmacy") {
         modalTitle.textContent = t("addSupply");
         modalFields.innerHTML = `
           <div class="field"><label>${t("colName")}</label><input name="name" required /></div>
-          <div class="field"><label>Qty</label><input type="number" name="qty" value="20" min="0" required /></div>
-          <div class="field"><label>Min</label><input type="number" name="min" value="10" min="1" required /></div>
-          <div class="field"><label>${t("colTemp")}</label><input name="storage" value="2°C - 8°C" required /></div>
+          <div class="field"><label>Qty</label><input type="number" name="qty" min="0" required /></div>
+          <div class="field"><label>Min</label><input type="number" name="min" min="0" required /></div>
+          <div class="field"><label>${t("colTemp")}</label><input name="storage" required /></div>
         `;
       } else if (modalMode === "referrals") {
         modalTitle.textContent = t("addReferral");
         modalFields.innerHTML = `
-          <div class="field"><label>${t("colName")}</label><input name="patient" placeholder="PT-108" required /></div>
-          <div class="field"><label>${t("colDest")}</label><input name="dest" placeholder="RSUD Rujukan · Ambulans" required /></div>
+          <div class="field"><label>${t("colPatient")}</label><input name="patient" required /></div>
+          <div class="field"><label>${t("colDest")}</label><input name="dest" required /></div>
         `;
       } else if (modalMode === "staff") {
         modalTitle.textContent = t("addStaff");
         modalFields.innerHTML = `
           <div class="field"><label>${t("colName")}</label><input name="name" required /></div>
-          <div class="field"><label>${t("colRole")}</label><input name="role" placeholder="Dokter / Perawat / Shift" required /></div>
+          <div class="field"><label>${t("colRole")}</label><input name="role" required /></div>
         `;
       }
       dialog.showModal();
@@ -1075,32 +1055,39 @@
 
       if (modalMode === "triage") {
         state.patients.unshift({
-          id: `PT-${Math.floor(110 + Math.random() * 890)}`,
-          name: data.name,
+          id: `PT-${Date.now().toString().slice(-4)}`,
+          name: data.name.trim(),
           triage: data.triage,
-          ward: data.ward,
+          ward: data.ward.trim(),
           status: "active"
+        });
+      } else if (modalMode === "beds") {
+        state.beds.unshift({
+          id: data.code.trim(),
+          ward: data.ward.trim(),
+          status: data.status,
+          patient: data.status === "occupied" && data.patient?.trim() ? data.patient.trim() : "-"
         });
       } else if (modalMode === "pharmacy") {
         state.supplies.unshift({
-          id: `MED-${Math.floor(10 + Math.random() * 89)}`,
-          name: data.name,
+          id: `MED-${Date.now().toString().slice(-4)}`,
+          name: data.name.trim(),
           qty: Number(data.qty),
           min: Number(data.min),
-          storage: data.storage
+          storage: data.storage.trim()
         });
       } else if (modalMode === "referrals") {
         state.referrals.unshift({
-          id: `RF-${Math.floor(210 + Math.random() * 780)}`,
-          patient: data.patient,
-          dest: data.dest,
+          id: `RF-${Date.now().toString().slice(-4)}`,
+          patient: data.patient.trim(),
+          dest: data.dest.trim(),
           status: "pending"
         });
       } else if (modalMode === "staff") {
         state.staff.unshift({
-          id: `ST-${Math.floor(10 + Math.random() * 89)}`,
-          name: data.name,
-          role: data.role,
+          id: `ST-${Date.now().toString().slice(-4)}`,
+          name: data.name.trim(),
+          role: data.role.trim(),
           status: "onduty"
         });
       }
@@ -1114,7 +1101,6 @@
     document.getElementById("closeModalBtn").addEventListener("click", () => dialog.close());
     document.getElementById("cancelModalBtn").addEventListener("click", () => dialog.close());
 
-    // Language & tab events
     document.querySelectorAll(".lang-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         state.lang = btn.dataset.lang;
@@ -1132,19 +1118,13 @@
       });
     });
 
-    document.getElementById("exportBtn").addEventListener("click", () => {
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `remotecare-admin-${new Date().toISOString().slice(0, 10)}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
-    });
-
     document.getElementById("resetBtn").addEventListener("click", () => {
       if (!confirm(t("confirmReset"))) return;
-      state = structuredClone(SEED_DATA);
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+      } catch {}
+      state = createEmptyState(state.lang, state.activeTab);
+      searchQuery = "";
       saveState();
       applyTranslations();
     });
