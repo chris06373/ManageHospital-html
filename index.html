@@ -262,6 +262,14 @@
       "Dokter Spesialis Ibu dan Anak"
     ];
 
+    // Jam kerja resmi per peran (format HH:MM)
+    const OFFICIAL_ROLE_SHIFTS = {
+      "Kasir": { start: "07:00", end: "15:00", spansNextDay: false },
+      "Suster": { start: "07:00", end: "14:00", spansNextDay: false },
+      "Dokter Jaga": { start: "08:00", end: "16:00", spansNextDay: false },
+      "Dokter Spesialis Ibu dan Anak": { start: "09:00", end: "17:00", spansNextDay: false }
+    };
+
     const STORAGE_KEY = "cjtech_rs_sys_adm_v4";
     const PAGE_SIZE = 5;
 
@@ -285,17 +293,22 @@
       };
     }
 
-    // Membatasi waktu jaga: tanggal/bulan/tahun wajib hari ini, dan jam/menit tidak boleh mundur dari waktu saat ini
-    function clampShiftStartValue(rawVal) {
+    function nextDayDateStr(dateStr) {
+      const [y, m, d] = dateStr.split("-").map(Number);
+      const dt = new Date(y, (m || 1) - 1, (d || 1) + 1);
+      const yyyy = String(dt.getFullYear());
+      const mm = String(dt.getMonth() + 1).padStart(2, "0");
+      const dd = String(dt.getDate()).padStart(2, "0");
+      return `${yyyy}-${mm}-${dd}`;
+    }
+
+    function getOfficialShiftRange(role) {
+      const cfg = OFFICIAL_ROLE_SHIFTS[role] || { start: "08:00", end: "16:00", spansNextDay: false };
       const today = todayDateParts();
-      if (!rawVal || !String(rawVal).includes("T")) {
-        return today.dtStr;
-      }
-      const [, rawTime = ""] = String(rawVal).split("T");
-      const cleanTime = rawTime.slice(0, 5);
-      const validTime = /^\d{2}:\d{2}$/.test(cleanTime) ? cleanTime : today.timeStr;
-      const clampedTime = validTime < today.timeStr ? today.timeStr : validTime;
-      return `${today.dateStr}T${clampedTime}`;
+      const start = `${today.dateStr}T${cfg.start}`;
+      const endDate = cfg.spansNextDay || cfg.end <= cfg.start ? nextDayDateStr(today.dateStr) : today.dateStr;
+      const end = `${endDate}T${cfg.end}`;
+      return { start, end, startTime: cfg.start, endTime: cfg.end };
     }
 
     function formatDateTime(val) {
@@ -540,7 +553,7 @@
           <div class="panel-head">
             <h2 class="panel-title">Manajemen Bed</h2>
             <div class="toolbar">
-              <input class="search-input" id="searchBox" value="${escapeHtml(searchQuery)}" placeholder="Cari ID kamar, unit, atau pasien..." />
+              <input class="search-input" id="searchBox" value="${escapeHtml(searchQuery)}" placeholder="Cari ID kamar atau unit..." />
               <button class="btn btn-primary" id="openAddBtn">+ Tambah Bed</button>
             </div>
           </div>
@@ -551,8 +564,6 @@
                   <th>ID Kamar</th>
                   <th>Bangsal / Unit</th>
                   <th>Status</th>
-                  <th>Pasien</th>
-                  <th>Serah Terima</th>
                   <th>Aksi</th>
                 </tr>
               </thead>
@@ -566,21 +577,15 @@
                       <td><strong>${escapeHtml(b.id)}</strong></td>
                       <td>${escapeHtml(b.ward)}</td>
                       <td><span class="pill ${cls}">${lbl}</span></td>
-                      <td>${escapeHtml(b.patient || "-")}</td>
-                      <td><span class="sub-note">${escapeHtml(b.handoverNote || "-")}</span></td>
                       <td style="display:flex;gap:6px;flex-wrap:wrap;">
                         ${isDischarged
                           ? `<button class="btn" disabled>Terkunci (Pulang)</button>`
-                          : `
-                            <button class="btn" onclick="cycleBed('${b.id}')">Ubah Status</button>
-                            <button class="btn" onclick="markBedDischarged('${b.id}')">Pulang</button>
-                            <button class="btn" onclick="openEditModal('beds', '${b.id}')">Edit</button>
-                          `
+                          : `<button class="btn" onclick="openEditModal('beds', '${b.id}')">Edit</button>`
                         }
                       </td>
                     </tr>
                   `;
-                }).join("") : `<tr><td colspan="6" class="empty">Belum ada data bed.</td></tr>`}
+                }).join("") : `<tr><td colspan="4" class="empty">Belum ada data bed.</td></tr>`}
               </tbody>
             </table>
           </div>
@@ -682,7 +687,7 @@
             <table>
               <thead>
                 <tr>
-                  <th>ID</th><th>Nama</th><th>Peran & Jadwal</th><th>Status</th><th>Serah Terima</th><th>Aksi</th>
+                  <th>ID</th><th>Nama</th><th>Peran & Jadwal</th><th>Status</th><th>Aksi</th>
                 </tr>
               </thead>
               <tbody>
@@ -705,14 +710,13 @@
                       <td>${escapeHtml(st.name)}</td>
                       <td><div><strong>${escapeHtml(st.role)}</strong></div>${detail}</td>
                       <td><span class="pill ${cls}">${lbl}</span></td>
-                      <td><span class="sub-note">${escapeHtml(st.handoverNote || "-")}</span></td>
                       <td style="display:flex;gap:6px;flex-wrap:wrap;">
                         <button class="btn" onclick="openEditModal('staff', '${st.id}')">Edit</button>
                         <button class="btn" onclick="cycleStaff('${st.id}')">Update Status</button>
                       </td>
                     </tr>
                   `;
-                }).join("") : `<tr><td colspan="6" class="empty">Belum ada data SDM & shift.</td></tr>`}
+                }).join("") : `<tr><td colspan="5" class="empty">Belum ada data SDM & shift.</td></tr>`}
               </tbody>
             </table>
           </div>
@@ -740,34 +744,8 @@
       const bed = state.beds.find((b) => b.id === p.bedId);
       if (bed && bed.status !== "discharged") {
         bed.status = "cleaning";
-        bed.patient = "-";
         bed.eventTime = p.eventTime;
-        bed.handoverNote = `Pasien ${p.name} (${p.id}) pulang, perlu sanitasi kamar.`;
       }
-      saveState();
-      renderKPIs();
-      renderTab();
-    };
-
-    window.cycleBed = function (id) {
-      const b = state.beds.find((x) => x.id === id);
-      if (!b || b.status === "discharged") return;
-      const order = ["free", "occupied", "cleaning"];
-      b.status = order[(order.indexOf(b.status) + 1) % order.length];
-      if (b.status !== "occupied") b.patient = "-";
-      b.eventTime = nowLocalInputValue();
-      saveState();
-      renderKPIs();
-      renderTab();
-    };
-
-    window.markBedDischarged = function (id) {
-      const b = state.beds.find((x) => x.id === id);
-      if (!b || b.status === "discharged") return;
-      b.status = "discharged";
-      b.patient = "-";
-      b.eventTime = nowLocalInputValue();
-      if (!b.handoverNote) b.handoverNote = "Status kamar ditandai Pulang (terkunci).";
       saveState();
       renderKPIs();
       renderTab();
@@ -800,8 +778,10 @@
       if (!st) return;
       st.status = order[(order.indexOf(st.status) + 1) % order.length];
       st.eventTime = nowLocalInputValue();
-      if (st.status === "onduty") {
-        st.shiftStart = clampShiftStartValue(st.shiftStart || nowLocalInputValue());
+      if (st.status === "onduty" && (!st.shiftStart || !st.shiftEnd)) {
+        const official = getOfficialShiftRange(st.role);
+        st.shiftStart = st.shiftStart || official.start;
+        st.shiftEnd = st.shiftEnd || official.end;
       }
       saveState();
       renderKPIs();
@@ -852,7 +832,7 @@
       setTimeout(() => window.print(), 150);
     };
 
-    function commonHandoverFields(item = {}, includeEventTime = true) {
+    function commonHandoverFields(item = {}, includeEventTime = true, includeNote = true) {
       return `
         ${includeEventTime ? `
           <div class="field">
@@ -860,10 +840,12 @@
             <input type="datetime-local" name="eventTime" value="${escapeHtml(item.eventTime || nowLocalInputValue())}" required />
           </div>
         ` : ""}
-        <div class="field">
-          <label>Catatan Serah Terima (Antar-Shift / Antar-Unit)</label>
-          <textarea name="handoverNote" rows="2" placeholder="Catatan singkat serah terima...">${escapeHtml(item.handoverNote || "")}</textarea>
-        </div>
+        ${includeNote ? `
+          <div class="field">
+            <label>Catatan Serah Terima (Antar-Shift / Antar-Unit)</label>
+            <textarea name="handoverNote" rows="2" placeholder="Catatan singkat serah terima...">${escapeHtml(item.handoverNote || "")}</textarea>
+          </div>
+        ` : ""}
       `;
     }
 
@@ -895,7 +877,7 @@
             <div class="field"><label>Suster Jaga Bertugas</label><select name="nurseName" ${isEdit ? "disabled" : ""} required>${nurseOptions}</select></div>
           </div>
           <div class="field"><label>Unit / Catatan Tambahan</label><input name="ward" value="${escapeHtml(item.ward || "")}" placeholder="Contoh: Rawat Inap / IGD" required /></div>
-          ${commonHandoverFields(item, true)}
+          ${commonHandoverFields(item, true, true)}
         `;
       }
       if (tab === "beds") {
@@ -914,8 +896,6 @@
               <option value="discharged" ${item.status === "discharged" ? "selected" : ""}>Pulang</option>
             </select>
           </div>
-          <div class="field"><label>Pasien</label><input name="patient" value="${escapeHtml(item.patient && item.patient !== "-" ? item.patient : "")}" /></div>
-          ${commonHandoverFields(item, false)}
         `;
       }
       if (tab === "pharmacy") {
@@ -926,25 +906,27 @@
             <div class="field"><label>Minimum</label><input type="number" name="min" min="0" value="${escapeHtml(item.min ?? 0)}" required /></div>
           </div>
           <div class="field"><label>Suhu / Penyimpanan</label><input name="storage" value="${escapeHtml(item.storage || "")}" required /></div>
-          ${commonHandoverFields(item, true)}
+          ${commonHandoverFields(item, true, true)}
         `;
       }
       if (tab === "referrals") {
         return `
           <div class="field"><label>Pasien</label><input name="patient" value="${escapeHtml(item.patient || "")}" required /></div>
           <div class="field"><label>RS Tujuan / Moda</label><input name="dest" value="${escapeHtml(item.dest || "")}" required /></div>
-          ${commonHandoverFields(item, true)}
+          ${commonHandoverFields(item, true, true)}
         `;
       }
       if (tab === "staff") {
+        const roleVal = item.role || ROLES[0];
         const statusVal = item.status || "onduty";
-        const today = todayDateParts();
-        const safeStart = clampShiftStartValue(item.shiftStart || today.dtStr);
+        const official = getOfficialShiftRange(roleVal);
+        const startVal = item.shiftStart || official.start;
+        const endVal = item.shiftEnd || official.end;
         return `
           <div class="field"><label>Nama Staf</label><input name="name" value="${escapeHtml(item.name || "")}" required /></div>
           <div class="field"><label>Peran</label>
-            <select name="role" required>
-              ${ROLES.map((r) => `<option value="${escapeHtml(r)}" ${item.role === r ? "selected" : ""}>${escapeHtml(r)}</option>`).join("")}
+            <select name="role" id="staffRoleSelect" required>
+              ${ROLES.map((r) => `<option value="${escapeHtml(r)}" ${roleVal === r ? "selected" : ""}>${escapeHtml(r)}</option>`).join("")}
             </select>
           </div>
           <div class="field"><label>Status</label>
@@ -957,61 +939,53 @@
           <div id="dutyTimeFields" class="grid-2" style="${statusVal === "onduty" ? "" : "display:none;"}">
             <div class="field">
               <label>Waktu Jaga Dari</label>
-              <input
-                type="datetime-local"
-                name="shiftStart"
-                id="shiftStartInput"
-                value="${escapeHtml(safeStart)}"
-                min="${today.dateStr}T${today.timeStr}"
-                max="${today.dateStr}T23:59"
-              />
-              <span class="hint-text">Hanya hari ini (${today.dateStr}) & jam tidak bisa mundur dari ${today.timeStr}.</span>
+              <input type="datetime-local" name="shiftStart" id="shiftStartInput" value="${escapeHtml(startVal)}" />
+              <span class="hint-text" id="officialShiftHint">Jam kerja resmi ${escapeHtml(roleVal)}: ${official.startTime} – ${official.endTime} (dapat diedit).</span>
             </div>
             <div class="field">
               <label>Sampai</label>
-              <input type="datetime-local" name="shiftEnd" id="shiftEndInput" value="${escapeHtml(item.shiftEnd || "")}" min="${safeStart}" />
+              <input type="datetime-local" name="shiftEnd" id="shiftEndInput" value="${escapeHtml(endVal)}" />
             </div>
           </div>
           <div id="offInfoField" class="field" style="${statusVal === "off" ? "" : "display:none;"}">
             <label>Informasi Libur</label>
             <input name="offInfo" value="${escapeHtml(item.offInfo || "")}" placeholder="Keterangan libur / cuti / pemulihan shift" />
           </div>
-          ${commonHandoverFields(item, false)}
         `;
       }
       return "";
     }
 
     function bindStaffModalListeners() {
-      const sel = document.getElementById("staffStatusSelect");
+      const roleSel = document.getElementById("staffRoleSelect");
+      const statusSel = document.getElementById("staffStatusSelect");
       const startInput = document.getElementById("shiftStartInput");
       const endInput = document.getElementById("shiftEndInput");
+      const hintEl = document.getElementById("officialShiftHint");
 
-      if (sel) {
-        sel.addEventListener("change", () => {
-          document.getElementById("dutyTimeFields").style.display = sel.value === "onduty" ? "grid" : "none";
-          document.getElementById("offInfoField").style.display = sel.value === "off" ? "grid" : "none";
-        });
+      const applyRoleOfficialShift = () => {
+        if (!roleSel || !startInput || !endInput) return;
+        const official = getOfficialShiftRange(roleSel.value);
+        startInput.value = official.start;
+        endInput.value = official.end;
+        if (hintEl) {
+          hintEl.textContent = `Jam kerja resmi ${roleSel.value}: ${official.startTime} – ${official.endTime} (dapat diedit).`;
+        }
+      };
+
+      if (roleSel) {
+        roleSel.addEventListener("change", applyRoleOfficialShift);
       }
 
-      if (startInput) {
-        const enforceStart = () => {
-          const today = todayDateParts();
-          startInput.min = `${today.dateStr}T${today.timeStr}`;
-          startInput.max = `${today.dateStr}T23:59`;
-          const clamped = clampShiftStartValue(startInput.value);
-          if (startInput.value !== clamped) {
-            startInput.value = clamped;
+      if (statusSel) {
+        statusSel.addEventListener("change", () => {
+          const isDuty = statusSel.value === "onduty";
+          document.getElementById("dutyTimeFields").style.display = isDuty ? "grid" : "none";
+          document.getElementById("offInfoField").style.display = statusSel.value === "off" ? "grid" : "none";
+          if (isDuty && startInput && endInput && (!startInput.value || !endInput.value)) {
+            applyRoleOfficialShift();
           }
-          if (endInput) {
-            endInput.min = clamped;
-            if (endInput.value && endInput.value < clamped) {
-              endInput.value = clamped;
-            }
-          }
-        };
-        startInput.addEventListener("change", enforceStart);
-        startInput.addEventListener("input", enforceStart);
+        });
       }
     }
 
@@ -1079,9 +1053,7 @@
 
           if (bed) {
             bed.status = "occupied";
-            bed.patient = ptName;
             bed.eventTime = data.eventTime || nowLocalInputValue();
-            bed.handoverNote = `Masuk pasien ${ptName} (${ptId}).`;
           }
           state.triagePage = 1;
         } else {
@@ -1100,18 +1072,14 @@
             id: nextBedId(),
             ward: data.ward.trim(),
             status: data.status,
-            patient: data.status === "occupied" && data.patient?.trim() ? data.patient.trim() : "-",
-            eventTime: nowLocalInputValue(),
-            handoverNote: (data.handoverNote || "").trim()
+            eventTime: nowLocalInputValue()
           });
         } else {
           const item = state.beds.find((x) => x.id === id);
           if (item && item.status !== "discharged") {
             item.ward = data.ward.trim();
             item.status = data.status;
-            item.patient = item.status === "occupied" && data.patient?.trim() ? data.patient.trim() : "-";
             item.eventTime = nowLocalInputValue();
-            item.handoverNote = (data.handoverNote || "").trim();
           }
         }
       } else if (tab === "pharmacy") {
@@ -1156,18 +1124,19 @@
           }
         }
       } else if (tab === "staff") {
-        const safeShiftStart = clampShiftStartValue(data.shiftStart || nowLocalInputValue());
+        const official = getOfficialShiftRange(data.role);
+        const shiftStart = data.shiftStart || official.start;
+        const shiftEnd = data.shiftEnd || official.end;
         if (mode === "add") {
           state.staff.unshift({
             id: `ST-${Date.now().toString().slice(-4)}`,
             name: data.name.trim(),
             role: data.role,
             status: data.status || "onduty",
-            shiftStart: safeShiftStart,
-            shiftEnd: data.shiftEnd || "",
+            shiftStart,
+            shiftEnd,
             offInfo: (data.offInfo || "").trim(),
-            eventTime: nowLocalInputValue(),
-            handoverNote: (data.handoverNote || "").trim()
+            eventTime: nowLocalInputValue()
           });
         } else {
           const item = state.staff.find((x) => x.id === id);
@@ -1175,11 +1144,10 @@
             item.name = data.name.trim();
             item.role = data.role;
             item.status = data.status || item.status;
-            item.shiftStart = safeShiftStart;
-            item.shiftEnd = data.shiftEnd || "";
+            item.shiftStart = shiftStart;
+            item.shiftEnd = shiftEnd;
             item.offInfo = (data.offInfo || "").trim();
             item.eventTime = nowLocalInputValue();
-            item.handoverNote = (data.handoverNote || "").trim();
           }
         }
       }
