@@ -99,6 +99,33 @@
     .btn-primary:hover:not(:disabled) { opacity: 0.92; }
     .btn-danger { color: var(--danger); border-color: #fecdca; background: var(--danger-bg); }
 
+    .notif-wrap { position: relative; }
+    .notif-popover {
+      position: absolute;
+      right: 0;
+      top: calc(100% + 8px);
+      width: min(360px, calc(100vw - 24px));
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: 0 10px 26px rgba(16, 32, 43, 0.16);
+      padding: 12px;
+      z-index: 35;
+      display: none;
+      gap: 8px;
+    }
+    .notif-popover.open { display: grid; }
+    .notif-item {
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 0.8rem;
+      display: grid;
+      gap: 2px;
+    }
+    .notif-meta { font-size: 0.72rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+
     main { max-width: 1360px; margin: 0 auto; padding: 16px; display: grid; gap: 16px; }
     .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(155px, 1fr)); gap: 12px; }
     .kpi-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; box-shadow: var(--shadow); }
@@ -127,9 +154,27 @@
       margin-bottom: 12px;
     }
 
-    .hint-text {
-      font-size: 0.75rem;
+    .hint-text { font-size: 0.75rem; color: var(--muted); }
+
+    .shift-schedule {
+      margin-top: 4px;
+      display: grid;
+      gap: 2px;
+      font-size: 0.78rem;
       color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+    .shift-line {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+    .shift-tag {
+      display: inline-block;
+      min-width: 48px;
+      font-weight: 600;
+      color: var(--text);
     }
 
     .table-wrap { width: 100%; overflow-x: auto; border: 1px solid var(--border); border-radius: 8px; }
@@ -195,6 +240,10 @@
         <button class="lang-btn active" data-lang="id">ID</button>
         <button class="lang-btn" data-lang="en">EN</button>
         <button class="lang-btn" data-lang="zh">中文</button>
+      </div>
+      <div class="notif-wrap">
+        <button id="notifToggleBtn" class="btn" type="button" aria-expanded="false">Notifikasi (0)</button>
+        <div id="notifPopover" class="notif-popover" role="region" aria-label="Daftar Notifikasi"></div>
       </div>
       <button id="resetBtn" class="btn btn-danger" type="button">Reset Data</button>
     </div>
@@ -262,7 +311,6 @@
       "Dokter Spesialis Ibu dan Anak"
     ];
 
-    // Jam kerja resmi per peran (format HH:MM)
     const OFFICIAL_ROLE_SHIFTS = {
       "Kasir": { start: "07:00", end: "15:00", spansNextDay: false },
       "Suster": { start: "07:00", end: "14:00", spansNextDay: false },
@@ -328,6 +376,8 @@
         envMode: "indoor",
         triagePage: 1,
         bedSeq: 0,
+        lastIp: "127.0.0.1 (Lokal)",
+        notifications: [],
         patients: [],
         beds: [],
         supplies: [],
@@ -339,6 +389,7 @@
     let state = loadState();
     let searchQuery = "";
     let modalContext = null;
+    let notifOpen = false;
 
     function loadState() {
       try {
@@ -350,6 +401,8 @@
           ...parsed,
           triagePage: Number(parsed.triagePage) > 0 ? Number(parsed.triagePage) : 1,
           bedSeq: Number(parsed.bedSeq) >= 0 ? Number(parsed.bedSeq) : 0,
+          lastIp: typeof parsed.lastIp === "string" && parsed.lastIp.trim() ? parsed.lastIp.trim() : "127.0.0.1 (Lokal)",
+          notifications: Array.isArray(parsed.notifications) ? parsed.notifications : [],
           patients: Array.isArray(parsed.patients) ? parsed.patients : [],
           beds: Array.isArray(parsed.beds) ? parsed.beds : [],
           supplies: Array.isArray(parsed.supplies) ? parsed.supplies : [],
@@ -363,6 +416,67 @@
 
     function saveState() {
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+    }
+
+    async function detectClientIpAddress() {
+      if (!navigator.onLine) {
+        state.lastIp = "127.0.0.1 (Offline)";
+        saveState();
+        return state.lastIp;
+      }
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 2500);
+      try {
+        const res = await fetch("https://api.ipify.org?format=json", { signal: controller.signal });
+        if (res.ok) {
+          const data = await res.json();
+          if (data && data.ip) {
+            state.lastIp = String(data.ip);
+            saveState();
+            return state.lastIp;
+          }
+        }
+      } catch {
+        // Fallback ke alamat lokal jika jaringan diblokir/tidak tersedia
+      } finally {
+        clearTimeout(timer);
+      }
+      state.lastIp = "127.0.0.1 (Lokal)";
+      saveState();
+      return state.lastIp;
+    }
+
+    function addNotification(message, ipAddress) {
+      state.notifications.unshift({
+        id: `NTF-${Date.now().toString().slice(-5)}-${Math.floor(Math.random() * 90 + 10)}`,
+        message,
+        ip: ipAddress || state.lastIp || "127.0.0.1 (Lokal)",
+        time: formatDateTime(new Date().toISOString())
+      });
+    }
+
+    function renderNotifications() {
+      const btn = document.getElementById("notifToggleBtn");
+      const pop = document.getElementById("notifPopover");
+      const count = state.notifications.length;
+      if (btn) {
+        btn.textContent = `Notifikasi (${count})`;
+        btn.setAttribute("aria-expanded", String(notifOpen));
+      }
+      if (!pop) return;
+      pop.classList.toggle("open", notifOpen);
+      if (!notifOpen) {
+        pop.innerHTML = "";
+        return;
+      }
+      pop.innerHTML = count
+        ? state.notifications.map((n) => `
+            <div class="notif-item">
+              <div><strong>${escapeHtml(n.message)}</strong></div>
+              <div class="notif-meta">IP: ${escapeHtml(n.ip)} · ${escapeHtml(n.time)}</div>
+            </div>
+          `).join("")
+        : `<div class="empty" style="padding:12px;">Belum ada notifikasi.</div>`;
     }
 
     function previewNextBedId() {
@@ -569,17 +683,17 @@
               </thead>
               <tbody>
                 ${rows.length ? rows.map((b) => {
-                  const isDischarged = b.status === "discharged";
-                  const cls = b.status === "free" ? "p-green" : b.status === "occupied" ? "p-red" : isDischarged ? "p-neutral" : "p-amber";
-                  const lbl = b.status === "free" ? "Tersedia" : b.status === "occupied" ? "Terisi" : isDischarged ? "Pulang" : "Sanitasi";
+                  const isLocked = b.status === "occupied" || b.status === "discharged";
+                  const cls = b.status === "free" ? "p-green" : b.status === "occupied" ? "p-red" : b.status === "discharged" ? "p-neutral" : "p-amber";
+                  const lbl = b.status === "free" ? "Tersedia" : b.status === "occupied" ? "Terisi" : b.status === "discharged" ? "Pulang" : "Sanitasi";
                   return `
                     <tr>
                       <td><strong>${escapeHtml(b.id)}</strong></td>
                       <td>${escapeHtml(b.ward)}</td>
                       <td><span class="pill ${cls}">${lbl}</span></td>
                       <td style="display:flex;gap:6px;flex-wrap:wrap;">
-                        ${isDischarged
-                          ? `<button class="btn" disabled>Terkunci (Pulang)</button>`
+                        ${isLocked
+                          ? `<button class="btn" disabled>Terkunci</button>`
                           : `<button class="btn" onclick="openEditModal('beds', '${b.id}')">Edit</button>`
                         }
                       </td>
@@ -700,9 +814,14 @@
                   const [cls, lbl] = map[st.status] || map.off;
                   let detail = "";
                   if (st.status === "onduty") {
-                    detail = `<span class="sub-note">Jaga: ${escapeHtml(formatDateTime(st.shiftStart))}${st.shiftEnd ? ` → ${escapeHtml(formatDateTime(st.shiftEnd))}` : ""}</span>`;
+                    detail = `
+                      <div class="shift-schedule">
+                        <div class="shift-line"><span class="shift-tag">Mulai:</span><span>${escapeHtml(formatDateTime(st.shiftStart))}</span></div>
+                        <div class="shift-line"><span class="shift-tag">Selesai:</span><span>${escapeHtml(st.shiftEnd ? formatDateTime(st.shiftEnd) : "-")}</span></div>
+                      </div>
+                    `;
                   } else if (st.status === "off") {
-                    detail = `<span class="sub-note">Info Libur: ${escapeHtml(st.offInfo || "Libur terjadwal")}</span>`;
+                    detail = `<div class="shift-schedule"><div class="shift-line"><span class="shift-tag">Libur:</span><span>${escapeHtml(st.offInfo || "Libur terjadwal")}</span></div></div>`;
                   }
                   return `
                     <tr>
@@ -1011,7 +1130,7 @@
       const item = (map[tab] || []).find((x) => x.id === id);
       if (!item) return;
       if (tab === "triage" && item.status === "discharged") return;
-      if (tab === "beds" && item.status === "discharged") return;
+      if (tab === "beds" && (item.status === "occupied" || item.status === "discharged")) return;
 
       resetModalFooter();
       modalContext = { mode: "edit", tab, id };
@@ -1076,7 +1195,7 @@
           });
         } else {
           const item = state.beds.find((x) => x.id === id);
-          if (item && item.status !== "discharged") {
+          if (item && item.status !== "occupied" && item.status !== "discharged") {
             item.ward = data.ward.trim();
             item.status = data.status;
             item.eventTime = nowLocalInputValue();
@@ -1177,6 +1296,21 @@
       });
     });
 
+    document.getElementById("notifToggleBtn").addEventListener("click", (e) => {
+      e.stopPropagation();
+      notifOpen = !notifOpen;
+      renderNotifications();
+    });
+
+    document.addEventListener("click", (e) => {
+      if (!notifOpen) return;
+      const wrap = document.querySelector(".notif-wrap");
+      if (wrap && !wrap.contains(e.target)) {
+        notifOpen = false;
+        renderNotifications();
+      }
+    });
+
     document.querySelectorAll(".tab-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         state.activeTab = btn.dataset.tab;
@@ -1187,19 +1321,39 @@
       });
     });
 
-    document.getElementById("resetBtn").addEventListener("click", () => {
+    document.getElementById("resetBtn").addEventListener("click", async () => {
       if (!confirm("Hapus seluruh data dan kosongkan penyimpanan lokal?")) return;
+      const hadExistingData =
+        state.patients.length > 0 ||
+        state.beds.length > 0 ||
+        state.supplies.length > 0 ||
+        state.referrals.length > 0 ||
+        state.staff.length > 0 ||
+        state.notifications.length > 0;
+
+      const detectedIp = await detectClientIpAddress();
       try { localStorage.removeItem(STORAGE_KEY); } catch {}
       state = createEmptyState();
+      state.lastIp = detectedIp;
       searchQuery = "";
+      notifOpen = false;
+
+      if (hadExistingData) {
+        addNotification("Data operasional telah direset dan notifikasi sebelumnya dihapus.", detectedIp);
+      }
+
       saveState();
       applyEnvMode();
       updateNetworkBadge();
       renderKPIs();
+      renderNotifications();
       renderTab();
     });
 
-    window.addEventListener("online", updateNetworkBadge);
+    window.addEventListener("online", () => {
+      updateNetworkBadge();
+      detectClientIpAddress();
+    });
     window.addEventListener("offline", updateNetworkBadge);
 
     function escapeHtml(str) {
@@ -1212,7 +1366,9 @@
 
     applyEnvMode();
     updateNetworkBadge();
+    detectClientIpAddress();
     renderKPIs();
+    renderNotifications();
     renderTab();
   </script>
 </body>
