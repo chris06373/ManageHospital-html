@@ -50,6 +50,7 @@
       background: var(--bg);
       color: var(--text);
       line-height: 1.45;
+      font-variant-numeric: tabular-nums;
     }
 
     header {
@@ -66,7 +67,7 @@
       justify-content: space-between;
     }
 
-    .brand { display: flex; flex-direction: column; gap: 2px; }
+    .brand { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
     .brand-title { font-weight: 700; font-size: 1.05rem; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .badge-net { font-size: 0.72rem; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: var(--ok-bg); color: var(--ok); border: 1px solid #abefc6; }
     .badge-net.offline { background: var(--warn-bg); color: var(--warn); border-color: #fedf89; }
@@ -75,7 +76,7 @@
     .header-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 
     .lang-group { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: var(--surface-alt); }
-    .lang-btn { border: 0; background: transparent; padding: 6px 10px; font-size: 0.82rem; font-weight: 600; cursor: pointer; color: var(--muted); }
+    .lang-btn { border: 0; background: transparent; padding: 7px 10px; font-size: 0.82rem; font-weight: 600; cursor: pointer; color: var(--muted); min-height: 36px; }
     .lang-btn.active { background: var(--primary); color: var(--primary-ink); }
 
     button, input, select, textarea { font: inherit; }
@@ -84,14 +85,17 @@
       border: 1px solid var(--border);
       background: var(--surface);
       color: var(--text);
-      padding: 6px 11px;
+      padding: 7px 11px;
+      min-height: 36px;
       border-radius: 8px;
       font-size: 0.82rem;
       font-weight: 600;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 5px;
+      transition: background 0.15s ease, opacity 0.15s ease;
     }
     .btn:hover:not(:disabled) { background: var(--surface-alt); }
     .btn:disabled { opacity: 0.55; cursor: not-allowed; }
@@ -104,7 +108,9 @@
       position: absolute;
       right: 0;
       top: calc(100% + 8px);
-      width: min(360px, calc(100vw - 24px));
+      width: min(390px, calc(100vw - 24px));
+      max-height: 70vh;
+      overflow-y: auto;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
@@ -115,6 +121,16 @@
       gap: 8px;
     }
     .notif-popover.open { display: grid; }
+    .notif-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
     .notif-item {
       border: 1px solid var(--border);
       background: var(--surface-alt);
@@ -122,26 +138,45 @@
       padding: 8px 10px;
       font-size: 0.8rem;
       display: grid;
-      gap: 2px;
+      gap: 4px;
+    }
+    .notif-item.unread {
+      background: var(--surface);
+      border-left: 3px solid var(--primary);
+    }
+    .notif-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .notif-read-tag {
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--ok-bg);
+      color: var(--ok);
+      white-space: nowrap;
     }
     .notif-meta { font-size: 0.72rem; color: var(--muted); font-variant-numeric: tabular-nums; }
 
     main { max-width: 1360px; margin: 0 auto; padding: 16px; display: grid; gap: 16px; }
-    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(155px, 1fr)); gap: 12px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
     .kpi-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; box-shadow: var(--shadow); }
     .kpi-label { font-size: 0.78rem; color: var(--muted); font-weight: 600; }
     .kpi-value { font-size: 1.5rem; font-weight: 700; margin-top: 4px; }
     .kpi-meta { font-size: 0.75rem; color: var(--muted); margin-top: 2px; }
 
-    .tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; }
-    .tab-btn { white-space: nowrap; border: 1px solid var(--border); background: var(--surface); color: var(--muted); padding: 9px 14px; border-radius: 8px; font-size: 0.88rem; font-weight: 600; cursor: pointer; }
+    .tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; -webkit-overflow-scrolling: touch; }
+    .tab-btn { white-space: nowrap; border: 1px solid var(--border); background: var(--surface); color: var(--muted); padding: 9px 14px; min-height: 40px; border-radius: 8px; font-size: 0.88rem; font-weight: 600; cursor: pointer; }
     .tab-btn.active { background: var(--primary); border-color: var(--primary); color: var(--primary-ink); }
 
     .panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow); }
     .panel-head { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-bottom: 14px; }
     .panel-title { margin: 0; font-size: 1.05rem; font-weight: 700; }
     .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-    .search-input, select { border: 1px solid var(--border); background: var(--surface); color: var(--text); padding: 7px 10px; border-radius: 8px; font-size: 0.86rem; }
+    .search-input, select { border: 1px solid var(--border); background: var(--surface); color: var(--text); padding: 8px 10px; min-height: 38px; border-radius: 8px; font-size: 0.86rem; }
 
     .alert-box {
       padding: 10px 12px;
@@ -156,29 +191,59 @@
 
     .hint-text { font-size: 0.75rem; color: var(--muted); }
 
+    /* Penjajaran Shift: Tanggal & Jam sejajar */
+    .shift-box {
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      border-radius: 8px;
+      padding: 10px 12px;
+      display: grid;
+      gap: 10px;
+    }
+    .shift-row {
+      display: grid;
+      grid-template-columns: 115px minmax(145px, 1fr) minmax(115px, 135px);
+      gap: 8px;
+      align-items: center;
+    }
+    .shift-row-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .shift-col-head {
+      display: grid;
+      grid-template-columns: 115px minmax(145px, 1fr) minmax(115px, 135px);
+      gap: 8px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
     .shift-schedule {
       margin-top: 4px;
       display: grid;
-      gap: 2px;
+      gap: 3px;
       font-size: 0.78rem;
       color: var(--muted);
       font-variant-numeric: tabular-nums;
     }
     .shift-line {
-      display: flex;
+      display: grid;
+      grid-template-columns: 56px auto;
       align-items: center;
       gap: 6px;
       white-space: nowrap;
     }
     .shift-tag {
-      display: inline-block;
-      min-width: 48px;
       font-weight: 600;
       color: var(--text);
     }
 
-    .table-wrap { width: 100%; overflow-x: auto; border: 1px solid var(--border); border-radius: 8px; }
-    table { width: 100%; border-collapse: collapse; min-width: 840px; font-size: 0.86rem; }
+    .table-wrap { width: 100%; overflow-x: auto; border: 1px solid var(--border); border-radius: 8px; -webkit-overflow-scrolling: touch; }
+    table { width: 100%; border-collapse: collapse; min-width: 780px; font-size: 0.86rem; }
     th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
     th { background: var(--surface-alt); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.03em; color: var(--muted); font-weight: 700; }
     tr:last-child td { border-bottom: 0; }
@@ -198,22 +263,65 @@
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 0;
-      width: min(580px, calc(100vw - 24px));
+      width: min(620px, calc(100vw - 20px));
+      max-height: calc(100dvh - 20px);
       box-shadow: 0 12px 32px rgba(16, 32, 43, 0.2);
       background: var(--surface);
       color: var(--text);
     }
     dialog::backdrop { background: rgba(16, 32, 43, 0.45); }
-    .modal-body { padding: 16px; display: grid; gap: 12px; max-height: 75vh; overflow-y: auto; }
+    .modal-body { padding: 16px; display: grid; gap: 12px; max-height: 72vh; overflow-y: auto; }
     .modal-head { padding: 14px 16px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; font-weight: 700; }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
-    .field { display: grid; gap: 5px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .field { display: grid; gap: 5px; min-width: 0; }
     .field label { font-size: 0.8rem; font-weight: 600; color: var(--muted); }
-    .field input, .field select, .field textarea { width: 100%; border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; background: var(--surface); color: var(--text); }
-    .modal-foot { padding: 12px 16px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 8px; }
+    .field input, .field select, .field textarea { width: 100%; min-height: 38px; border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; background: var(--surface); color: var(--text); }
+    .modal-foot { padding: 12px 16px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
     .empty { text-align: center; padding: 24px; color: var(--muted); font-size: 0.9rem; }
 
     .detail-card { border: 1px solid var(--border); border-radius: 8px; padding: 12px; background: var(--surface-alt); display: grid; gap: 6px; font-size: 0.88rem; }
+
+    /* Tablet (<= 1024px) */
+    @media (max-width: 1024px) {
+      .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      main { padding: 14px; gap: 14px; }
+    }
+
+    /* HP / Mobile (<= 640px) */
+    @media (max-width: 640px) {
+      header { padding: 10px 12px; }
+      .brand-title { font-size: 0.98rem; }
+      .header-controls { width: 100%; justify-content: space-between; }
+      .header-controls .btn,
+      .header-controls .lang-group,
+      .header-controls .notif-wrap { flex: 1 1 auto; }
+      .header-controls .notif-wrap .btn { width: 100%; }
+      .header-controls .lang-group { display: flex; }
+      .header-controls .lang-btn { flex: 1; }
+
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+      .kpi-card { padding: 12px; }
+      .kpi-value { font-size: 1.28rem; }
+
+      .panel { padding: 12px; }
+      .toolbar { width: 100%; }
+      .toolbar .search-input { flex: 1 1 100%; width: 100%; }
+      .toolbar .btn-primary { width: 100%; }
+
+      .grid-2 { grid-template-columns: 1fr; }
+
+      .shift-col-head { display: none; }
+      .shift-row {
+        grid-template-columns: 1fr 1fr;
+        gap: 6px 8px;
+        padding-bottom: 8px;
+        border-bottom: 1px dashed var(--border);
+      }
+      .shift-row:last-of-type { border-bottom: 0; padding-bottom: 0; }
+      .shift-row-label { grid-column: 1 / -1; }
+
+      .modal-foot .btn { flex: 1 1 auto; }
+    }
 
     @media print {
       header, .kpi-grid, .tabs, .panel-head .toolbar, .pagination-bar, dialog::backdrop { display: none !important; }
@@ -318,7 +426,7 @@
       "Dokter Spesialis Ibu dan Anak": { start: "09:00", end: "17:00", spansNextDay: false }
     };
 
-    const STORAGE_KEY = "cjtech_rs_sys_adm_v4";
+    const STORAGE_KEY = "cjtech_rs_sys_adm_v5";
     const PAGE_SIZE = 5;
 
     function nowLocalInputValue() {
@@ -348,6 +456,22 @@
       const mm = String(dt.getMonth() + 1).padStart(2, "0");
       const dd = String(dt.getDate()).padStart(2, "0");
       return `${yyyy}-${mm}-${dd}`;
+    }
+
+    function splitDateTime(dtVal, fallbackDate, fallbackTime) {
+      if (typeof dtVal === "string" && dtVal.includes("T")) {
+        const [dPart, tPart] = dtVal.split("T");
+        return {
+          date: dPart || fallbackDate,
+          time: (tPart || fallbackTime).slice(0, 5)
+        };
+      }
+      return { date: fallbackDate, time: fallbackTime };
+    }
+
+    function combineDateTime(dateVal, timeVal, fallbackDt) {
+      if (dateVal && timeVal) return `${dateVal}T${timeVal.slice(0, 5)}`;
+      return fallbackDt || nowLocalInputValue();
     }
 
     function getOfficialShiftRange(role) {
@@ -402,7 +526,9 @@
           triagePage: Number(parsed.triagePage) > 0 ? Number(parsed.triagePage) : 1,
           bedSeq: Number(parsed.bedSeq) >= 0 ? Number(parsed.bedSeq) : 0,
           lastIp: typeof parsed.lastIp === "string" && parsed.lastIp.trim() ? parsed.lastIp.trim() : "127.0.0.1 (Lokal)",
-          notifications: Array.isArray(parsed.notifications) ? parsed.notifications : [],
+          notifications: Array.isArray(parsed.notifications)
+            ? parsed.notifications.map((n) => ({ ...n, read: Boolean(n.read) }))
+            : [],
           patients: Array.isArray(parsed.patients) ? parsed.patients : [],
           beds: Array.isArray(parsed.beds) ? parsed.beds : [],
           supplies: Array.isArray(parsed.supplies) ? parsed.supplies : [],
@@ -451,16 +577,29 @@
         id: `NTF-${Date.now().toString().slice(-5)}-${Math.floor(Math.random() * 90 + 10)}`,
         message,
         ip: ipAddress || state.lastIp || "127.0.0.1 (Lokal)",
-        time: formatDateTime(new Date().toISOString())
+        time: formatDateTime(new Date().toISOString()),
+        read: false
       });
+      renderNotifications();
+    }
+
+    function markAllNotificationsRead() {
+      let changed = false;
+      state.notifications.forEach((n) => {
+        if (!n.read) {
+          n.read = true;
+          changed = true;
+        }
+      });
+      if (changed) saveState();
     }
 
     function renderNotifications() {
       const btn = document.getElementById("notifToggleBtn");
       const pop = document.getElementById("notifPopover");
-      const count = state.notifications.length;
+      const unreadCount = state.notifications.filter((n) => !n.read).length;
       if (btn) {
-        btn.textContent = `Notifikasi (${count})`;
+        btn.textContent = `Notifikasi (${unreadCount})`;
         btn.setAttribute("aria-expanded", String(notifOpen));
       }
       if (!pop) return;
@@ -469,14 +608,23 @@
         pop.innerHTML = "";
         return;
       }
-      pop.innerHTML = count
-        ? state.notifications.map((n) => `
-            <div class="notif-item">
-              <div><strong>${escapeHtml(n.message)}</strong></div>
-              <div class="notif-meta">IP: ${escapeHtml(n.ip)} · ${escapeHtml(n.time)}</div>
-            </div>
-          `).join("")
-        : `<div class="empty" style="padding:12px;">Belum ada notifikasi.</div>`;
+      pop.innerHTML = `
+        <div class="notif-header">
+          <span>Riwayat Aktivitas (${state.notifications.length} total · ${unreadCount} belum terbaca)</span>
+        </div>
+        ${state.notifications.length
+          ? state.notifications.map((n) => `
+              <div class="notif-item ${n.read ? "" : "unread"}">
+                <div class="notif-top">
+                  <strong>${escapeHtml(n.message)}</strong>
+                  <span class="notif-read-tag">${n.read ? "Terbaca" : "Baru"}</span>
+                </div>
+                <div class="notif-meta">IP: ${escapeHtml(n.ip)} · ${escapeHtml(n.time)}</div>
+              </div>
+            `).join("")
+          : `<div class="empty" style="padding:12px;">Belum ada notifikasi.</div>`
+        }
+      `;
     }
 
     function previewNextBedId() {
@@ -816,8 +964,8 @@
                   if (st.status === "onduty") {
                     detail = `
                       <div class="shift-schedule">
-                        <div class="shift-line"><span class="shift-tag">Mulai:</span><span>${escapeHtml(formatDateTime(st.shiftStart))}</span></div>
-                        <div class="shift-line"><span class="shift-tag">Selesai:</span><span>${escapeHtml(st.shiftEnd ? formatDateTime(st.shiftEnd) : "-")}</span></div>
+                        <div class="shift-line"><span class="shift-tag">Dari:</span><span>${escapeHtml(formatDateTime(st.shiftStart))}</span></div>
+                        <div class="shift-line"><span class="shift-tag">Sampai:</span><span>${escapeHtml(st.shiftEnd ? formatDateTime(st.shiftEnd) : "-")}</span></div>
                       </div>
                     `;
                   } else if (st.status === "off") {
@@ -865,6 +1013,7 @@
         bed.status = "cleaning";
         bed.eventTime = p.eventTime;
       }
+      addNotification(`Pasien ${p.name} (${p.id}) diperbarui menjadi Pulang; bed ${p.bedId || "-"} masuk Sanitasi.`);
       saveState();
       renderKPIs();
       renderTab();
@@ -875,6 +1024,8 @@
       if (!s) return;
       s.qty = Math.max(0, s.qty + delta);
       s.eventTime = nowLocalInputValue();
+      const actionLabel = delta > 0 ? `+${delta} stok` : `${delta} pakai`;
+      addNotification(`Stok item ${s.name} (${s.id}) diubah (${actionLabel}), sisa ${s.qty}.`);
       saveState();
       renderKPIs();
       renderTab();
@@ -882,10 +1033,16 @@
 
     window.cycleReferral = function (id) {
       const order = ["pending", "enroute", "completed"];
+      const labels = {
+        pending: "Menunggu Evakuasi",
+        enroute: "Dalam Perjalanan",
+        completed: "Tiba / Selesai"
+      };
       const r = state.referrals.find((x) => x.id === id);
       if (!r) return;
       r.status = order[(order.indexOf(r.status) + 1) % order.length];
       r.eventTime = nowLocalInputValue();
+      addNotification(`Status rujukan ${r.id} (${r.patient}) diubah menjadi ${labels[r.status]}.`);
       saveState();
       renderKPIs();
       renderTab();
@@ -893,6 +1050,11 @@
 
     window.cycleStaff = function (id) {
       const order = ["onduty", "oncall", "off"];
+      const labels = {
+        onduty: "Bertugas",
+        oncall: "Siaga (On-Call)",
+        off: "Libur"
+      };
       const st = state.staff.find((x) => x.id === id);
       if (!st) return;
       st.status = order[(order.indexOf(st.status) + 1) % order.length];
@@ -902,6 +1064,7 @@
         st.shiftStart = st.shiftStart || official.start;
         st.shiftEnd = st.shiftEnd || official.end;
       }
+      addNotification(`Status shift ${st.name} (${st.role}) diubah menjadi ${labels[st.status]}.`);
       saveState();
       renderKPIs();
       renderTab();
@@ -1041,6 +1204,9 @@
         const official = getOfficialShiftRange(roleVal);
         const startVal = item.shiftStart || official.start;
         const endVal = item.shiftEnd || official.end;
+        const startParts = splitDateTime(startVal, todayDateParts().dateStr, official.startTime);
+        const endParts = splitDateTime(endVal, todayDateParts().dateStr, official.endTime);
+
         return `
           <div class="field"><label>Nama Staf</label><input name="name" value="${escapeHtml(item.name || "")}" required /></div>
           <div class="field"><label>Peran</label>
@@ -1055,16 +1221,23 @@
               <option value="off" ${statusVal === "off" ? "selected" : ""}>Libur</option>
             </select>
           </div>
-          <div id="dutyTimeFields" class="grid-2" style="${statusVal === "onduty" ? "" : "display:none;"}">
-            <div class="field">
-              <label>Waktu Jaga Dari</label>
-              <input type="datetime-local" name="shiftStart" id="shiftStartInput" value="${escapeHtml(startVal)}" />
-              <span class="hint-text" id="officialShiftHint">Jam kerja resmi ${escapeHtml(roleVal)}: ${official.startTime} – ${official.endTime} (dapat diedit).</span>
+          <div id="dutyTimeFields" class="shift-box" style="${statusVal === "onduty" ? "" : "display:none;"}">
+            <div class="shift-col-head">
+              <span>Waktu Jaga</span>
+              <span>Tanggal</span>
+              <span>Jam</span>
             </div>
-            <div class="field">
-              <label>Sampai</label>
-              <input type="datetime-local" name="shiftEnd" id="shiftEndInput" value="${escapeHtml(endVal)}" />
+            <div class="shift-row">
+              <span class="shift-row-label">Waktu Jaga Dari</span>
+              <input type="date" name="shiftStartDate" id="shiftStartDate" value="${escapeHtml(startParts.date)}" aria-label="Tanggal Waktu Jaga Dari" />
+              <input type="time" name="shiftStartTime" id="shiftStartTime" value="${escapeHtml(startParts.time)}" aria-label="Jam Waktu Jaga Dari" />
             </div>
+            <div class="shift-row">
+              <span class="shift-row-label">Sampai</span>
+              <input type="date" name="shiftEndDate" id="shiftEndDate" value="${escapeHtml(endParts.date)}" aria-label="Tanggal Sampai" />
+              <input type="time" name="shiftEndTime" id="shiftEndTime" value="${escapeHtml(endParts.time)}" aria-label="Jam Sampai" />
+            </div>
+            <span class="hint-text" id="officialShiftHint">Jam kerja resmi ${escapeHtml(roleVal)}: ${official.startTime} – ${official.endTime} (dapat diedit).</span>
           </div>
           <div id="offInfoField" class="field" style="${statusVal === "off" ? "" : "display:none;"}">
             <label>Informasi Libur</label>
@@ -1078,15 +1251,21 @@
     function bindStaffModalListeners() {
       const roleSel = document.getElementById("staffRoleSelect");
       const statusSel = document.getElementById("staffStatusSelect");
-      const startInput = document.getElementById("shiftStartInput");
-      const endInput = document.getElementById("shiftEndInput");
+      const startDateEl = document.getElementById("shiftStartDate");
+      const startTimeEl = document.getElementById("shiftStartTime");
+      const endDateEl = document.getElementById("shiftEndDate");
+      const endTimeEl = document.getElementById("shiftEndTime");
       const hintEl = document.getElementById("officialShiftHint");
 
       const applyRoleOfficialShift = () => {
-        if (!roleSel || !startInput || !endInput) return;
+        if (!roleSel || !startDateEl || !startTimeEl || !endDateEl || !endTimeEl) return;
         const official = getOfficialShiftRange(roleSel.value);
-        startInput.value = official.start;
-        endInput.value = official.end;
+        const sParts = splitDateTime(official.start, todayDateParts().dateStr, official.startTime);
+        const eParts = splitDateTime(official.end, todayDateParts().dateStr, official.endTime);
+        startDateEl.value = sParts.date;
+        startTimeEl.value = sParts.time;
+        endDateEl.value = eParts.date;
+        endTimeEl.value = eParts.time;
         if (hintEl) {
           hintEl.textContent = `Jam kerja resmi ${roleSel.value}: ${official.startTime} – ${official.endTime} (dapat diedit).`;
         }
@@ -1101,7 +1280,7 @@
           const isDuty = statusSel.value === "onduty";
           document.getElementById("dutyTimeFields").style.display = isDuty ? "grid" : "none";
           document.getElementById("offInfoField").style.display = statusSel.value === "off" ? "grid" : "none";
-          if (isDuty && startInput && endInput && (!startInput.value || !endInput.value)) {
+          if (isDuty && startDateEl && startTimeEl && (!startDateEl.value || !startTimeEl.value)) {
             applyRoleOfficialShift();
           }
         });
@@ -1175,6 +1354,7 @@
             bed.eventTime = data.eventTime || nowLocalInputValue();
           }
           state.triagePage = 1;
+          addNotification(`Registrasi pasien baru ${ptName} (${ptId}) ke kamar ${bed ? bed.id : "-"}.`);
         } else {
           const item = state.patients.find((x) => x.id === id);
           if (item && item.status !== "discharged") {
@@ -1183,28 +1363,33 @@
             item.ward = data.ward.trim();
             item.eventTime = data.eventTime || item.eventTime;
             item.handoverNote = (data.handoverNote || "").trim();
+            addNotification(`Data pasien ${item.name} (${item.id}) diperbarui.`);
           }
         }
       } else if (tab === "beds") {
         if (mode === "add") {
+          const newId = nextBedId();
           state.beds.unshift({
-            id: nextBedId(),
+            id: newId,
             ward: data.ward.trim(),
             status: data.status,
             eventTime: nowLocalInputValue()
           });
+          addNotification(`Bed baru ${newId} (${data.ward.trim()}) ditambahkan.`);
         } else {
           const item = state.beds.find((x) => x.id === id);
           if (item && item.status !== "occupied" && item.status !== "discharged") {
             item.ward = data.ward.trim();
             item.status = data.status;
             item.eventTime = nowLocalInputValue();
+            addNotification(`Bed ${item.id} (${item.ward}) diperbarui.`);
           }
         }
       } else if (tab === "pharmacy") {
         if (mode === "add") {
+          const medId = `MED-${Date.now().toString().slice(-4)}`;
           state.supplies.unshift({
-            id: `MED-${Date.now().toString().slice(-4)}`,
+            id: medId,
             name: data.name.trim(),
             qty: Number(data.qty),
             min: Number(data.min),
@@ -1212,6 +1397,7 @@
             eventTime: data.eventTime || nowLocalInputValue(),
             handoverNote: (data.handoverNote || "").trim()
           });
+          addNotification(`Item farmasi ${data.name.trim()} (${medId}) ditambahkan (stok ${Number(data.qty)}).`);
         } else {
           const item = state.supplies.find((x) => x.id === id);
           if (item) {
@@ -1221,18 +1407,21 @@
             item.storage = data.storage.trim();
             item.eventTime = data.eventTime || item.eventTime;
             item.handoverNote = (data.handoverNote || "").trim();
+            addNotification(`Item farmasi ${item.name} (${item.id}) diperbarui.`);
           }
         }
       } else if (tab === "referrals") {
         if (mode === "add") {
+          const refId = `RF-${Date.now().toString().slice(-4)}`;
           state.referrals.unshift({
-            id: `RF-${Date.now().toString().slice(-4)}`,
+            id: refId,
             patient: data.patient.trim(),
             dest: data.dest.trim(),
             status: "pending",
             eventTime: data.eventTime || nowLocalInputValue(),
             handoverNote: (data.handoverNote || "").trim()
           });
+          addNotification(`Rujukan ${refId} untuk pasien ${data.patient.trim()} ke ${data.dest.trim()} dibuat.`);
         } else {
           const item = state.referrals.find((x) => x.id === id);
           if (item) {
@@ -1240,15 +1429,17 @@
             item.dest = data.dest.trim();
             item.eventTime = data.eventTime || item.eventTime;
             item.handoverNote = (data.handoverNote || "").trim();
+            addNotification(`Rujukan ${item.id} (${item.patient}) diperbarui.`);
           }
         }
       } else if (tab === "staff") {
         const official = getOfficialShiftRange(data.role);
-        const shiftStart = data.shiftStart || official.start;
-        const shiftEnd = data.shiftEnd || official.end;
+        const shiftStart = combineDateTime(data.shiftStartDate, data.shiftStartTime, data.shiftStart || official.start);
+        const shiftEnd = combineDateTime(data.shiftEndDate, data.shiftEndTime, data.shiftEnd || official.end);
         if (mode === "add") {
+          const stId = `ST-${Date.now().toString().slice(-4)}`;
           state.staff.unshift({
-            id: `ST-${Date.now().toString().slice(-4)}`,
+            id: stId,
             name: data.name.trim(),
             role: data.role,
             status: data.status || "onduty",
@@ -1257,6 +1448,7 @@
             offInfo: (data.offInfo || "").trim(),
             eventTime: nowLocalInputValue()
           });
+          addNotification(`Shift staf ${data.name.trim()} (${data.role}) diatur: ${formatDateTime(shiftStart)} – ${formatDateTime(shiftEnd)}.`);
         } else {
           const item = state.staff.find((x) => x.id === id);
           if (item) {
@@ -1267,6 +1459,7 @@
             item.shiftEnd = shiftEnd;
             item.offInfo = (data.offInfo || "").trim();
             item.eventTime = nowLocalInputValue();
+            addNotification(`Shift staf ${item.name} (${item.role}) diperbarui.`);
           }
         }
       }
@@ -1283,6 +1476,7 @@
 
     document.getElementById("envToggleBtn").addEventListener("click", () => {
       state.envMode = state.envMode === "outdoor" ? "indoor" : "outdoor";
+      addNotification(`Mode tampilan diubah ke ${state.envMode === "outdoor" ? "Outdoor" : "Indoor"}.`);
       saveState();
       applyEnvMode();
     });
@@ -1291,6 +1485,7 @@
       btn.addEventListener("click", () => {
         state.lang = btn.dataset.lang;
         document.querySelectorAll(".lang-btn").forEach((b) => b.classList.toggle("active", b.dataset.lang === state.lang));
+        addNotification(`Bahasa antarmuka dipilih: ${state.lang.toUpperCase()}.`);
         saveState();
         renderTab();
       });
@@ -1299,6 +1494,9 @@
     document.getElementById("notifToggleBtn").addEventListener("click", (e) => {
       e.stopPropagation();
       notifOpen = !notifOpen;
+      if (notifOpen) {
+        markAllNotificationsRead();
+      }
       renderNotifications();
     });
 
@@ -1323,24 +1521,13 @@
 
     document.getElementById("resetBtn").addEventListener("click", async () => {
       if (!confirm("Hapus seluruh data dan kosongkan penyimpanan lokal?")) return;
-      const hadExistingData =
-        state.patients.length > 0 ||
-        state.beds.length > 0 ||
-        state.supplies.length > 0 ||
-        state.referrals.length > 0 ||
-        state.staff.length > 0 ||
-        state.notifications.length > 0;
-
       const detectedIp = await detectClientIpAddress();
       try { localStorage.removeItem(STORAGE_KEY); } catch {}
       state = createEmptyState();
       state.lastIp = detectedIp;
+      state.notifications = [];
       searchQuery = "";
       notifOpen = false;
-
-      if (hadExistingData) {
-        addNotification("Data operasional telah direset dan notifikasi sebelumnya dihapus.", detectedIp);
-      }
 
       saveState();
       applyEnvMode();
