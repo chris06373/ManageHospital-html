@@ -52,12 +52,6 @@
       line-height: 1.45;
     }
 
-    body.outdoor-mode th,
-    body.outdoor-mode .btn,
-    body.outdoor-mode .pill {
-      font-weight: 700;
-    }
-
     header {
       position: sticky;
       top: 0;
@@ -72,85 +66,19 @@
       justify-content: space-between;
     }
 
-    .brand {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-    }
+    .brand { display: flex; flex-direction: column; gap: 2px; }
+    .brand-title { font-weight: 700; font-size: 1.05rem; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .badge-net { font-size: 0.72rem; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: var(--ok-bg); color: var(--ok); border: 1px solid #abefc6; }
+    .badge-net.offline { background: var(--warn-bg); color: var(--warn); border-color: #fedf89; }
+    .badge-env { font-size: 0.72rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--surface-alt); color: var(--text); border: 1px solid var(--border); }
+    .brand-sub { font-size: 0.8rem; color: var(--muted); }
+    .header-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 
-    .brand-title {
-      font-weight: 700;
-      font-size: 1.05rem;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
+    .lang-group { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: var(--surface-alt); }
+    .lang-btn { border: 0; background: transparent; padding: 6px 10px; font-size: 0.82rem; font-weight: 600; cursor: pointer; color: var(--muted); }
+    .lang-btn.active { background: var(--primary); color: var(--primary-ink); }
 
-    .badge-net {
-      font-size: 0.72rem;
-      font-weight: 600;
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: var(--ok-bg);
-      color: var(--ok);
-      border: 1px solid #abefc6;
-    }
-
-    .badge-net.offline {
-      background: var(--warn-bg);
-      color: var(--warn);
-      border-color: #fedf89;
-    }
-
-    .badge-env {
-      font-size: 0.72rem;
-      font-weight: 700;
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: var(--surface-alt);
-      color: var(--text);
-      border: 1px solid var(--border);
-    }
-
-    .brand-sub {
-      font-size: 0.8rem;
-      color: var(--muted);
-    }
-
-    .header-controls {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-    }
-
-    .lang-group {
-      display: inline-flex;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      overflow: hidden;
-      background: var(--surface-alt);
-    }
-
-    .lang-btn {
-      border: 0;
-      background: transparent;
-      padding: 6px 10px;
-      font-size: 0.82rem;
-      font-weight: 600;
-      cursor: pointer;
-      color: var(--muted);
-    }
-
-    .lang-btn.active {
-      background: var(--primary);
-      color: var(--primary-ink);
-    }
-
-    button, input, select, textarea {
-      font: inherit;
-    }
+    button, input, select, textarea { font: inherit; }
 
     .btn {
       border: 1px solid var(--border);
@@ -165,209 +93,56 @@
       align-items: center;
       gap: 5px;
     }
-
     .btn:hover:not(:disabled) { background: var(--surface-alt); }
-
-    .btn:disabled {
-      opacity: 0.55;
-      cursor: not-allowed;
-    }
-
-    .btn-primary {
-      background: var(--primary);
-      border-color: var(--primary);
-      color: var(--primary-ink);
-    }
-
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); border-color: var(--primary); color: var(--primary-ink); }
     .btn-primary:hover:not(:disabled) { opacity: 0.92; }
+    .btn-danger { color: var(--danger); border-color: #fecdca; background: var(--danger-bg); }
 
-    .btn-danger {
-      color: var(--danger);
-      border-color: #fecdca;
-      background: var(--danger-bg);
-    }
+    main { max-width: 1360px; margin: 0 auto; padding: 16px; display: grid; gap: 16px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(155px, 1fr)); gap: 12px; }
+    .kpi-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; box-shadow: var(--shadow); }
+    .kpi-label { font-size: 0.78rem; color: var(--muted); font-weight: 600; }
+    .kpi-value { font-size: 1.5rem; font-weight: 700; margin-top: 4px; }
+    .kpi-meta { font-size: 0.75rem; color: var(--muted); margin-top: 2px; }
 
-    main {
-      max-width: 1360px;
-      margin: 0 auto;
-      padding: 16px;
-      display: grid;
-      gap: 16px;
-    }
+    .tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; }
+    .tab-btn { white-space: nowrap; border: 1px solid var(--border); background: var(--surface); color: var(--muted); padding: 9px 14px; border-radius: 8px; font-size: 0.88rem; font-weight: 600; cursor: pointer; }
+    .tab-btn.active { background: var(--primary); border-color: var(--primary); color: var(--primary-ink); }
 
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
-      gap: 12px;
-    }
+    .panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow); }
+    .panel-head { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+    .panel-title { margin: 0; font-size: 1.05rem; font-weight: 700; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .search-input, select { border: 1px solid var(--border); background: var(--surface); color: var(--text); padding: 7px 10px; border-radius: 8px; font-size: 0.86rem; }
 
-    .kpi-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 14px;
-      box-shadow: var(--shadow);
-    }
-
-    .kpi-label {
-      font-size: 0.78rem;
-      color: var(--muted);
-      font-weight: 600;
-    }
-
-    .kpi-value {
-      font-size: 1.5rem;
-      font-weight: 700;
-      margin-top: 4px;
-    }
-
-    .kpi-meta {
-      font-size: 0.75rem;
-      color: var(--muted);
-      margin-top: 2px;
-    }
-
-    .tabs {
-      display: flex;
-      gap: 6px;
-      overflow-x: auto;
-      padding-bottom: 4px;
-      -webkit-overflow-scrolling: touch;
-    }
-
-    .tab-btn {
-      white-space: nowrap;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--muted);
-      padding: 9px 14px;
-      border-radius: 8px;
-      font-size: 0.88rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .tab-btn.active {
-      background: var(--primary);
-      border-color: var(--primary);
-      color: var(--primary-ink);
-    }
-
-    .panel {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 16px;
-      box-shadow: var(--shadow);
-    }
-
-    .panel-head {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 14px;
-    }
-
-    .panel-title {
-      margin: 0;
-      font-size: 1.05rem;
-      font-weight: 700;
-    }
-
-    .toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-    }
-
-    .search-input, select {
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      padding: 7px 10px;
-      border-radius: 8px;
-      font-size: 0.86rem;
-    }
-
-    .table-wrap {
-      width: 100%;
-      overflow-x: auto;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      min-width: 820px;
-      font-size: 0.86rem;
-    }
-
-    th, td {
-      text-align: left;
+    .alert-box {
       padding: 10px 12px;
-      border-bottom: 1px solid var(--border);
-      vertical-align: top;
+      border-radius: 8px;
+      border: 1px solid #fedf89;
+      background: var(--warn-bg);
+      color: var(--warn);
+      font-size: 0.84rem;
+      font-weight: 600;
+      margin-bottom: 12px;
     }
 
-    th {
-      background: var(--surface-alt);
-      font-size: 0.75rem;
-      text-transform: uppercase;
-      letter-spacing: 0.03em;
-      color: var(--muted);
-      font-weight: 700;
-    }
-
+    .table-wrap { width: 100%; overflow-x: auto; border: 1px solid var(--border); border-radius: 8px; }
+    table { width: 100%; border-collapse: collapse; min-width: 840px; font-size: 0.86rem; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { background: var(--surface-alt); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.03em; color: var(--muted); font-weight: 700; }
     tr:last-child td { border-bottom: 0; }
+    .sub-note { display: block; font-size: 0.76rem; color: var(--muted); margin-top: 2px; }
 
-    .sub-note {
-      display: block;
-      font-size: 0.76rem;
-      color: var(--muted);
-      margin-top: 2px;
-    }
-
-    .pill {
-      display: inline-block;
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-size: 0.74rem;
-      font-weight: 700;
-      white-space: nowrap;
-    }
-
+    .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.74rem; font-weight: 700; white-space: nowrap; }
     .p-red { background: var(--danger-bg); color: var(--danger); }
     .p-amber { background: var(--warn-bg); color: var(--warn); }
     .p-green { background: var(--ok-bg); color: var(--ok); }
     .p-neutral { background: var(--surface-alt); color: var(--muted); }
 
-    .pagination-bar {
-      margin-top: 12px;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 0.82rem;
-      color: var(--muted);
-    }
-
-    .page-buttons {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      align-items: center;
-    }
-
-    .page-num.active {
-      background: var(--primary);
-      border-color: var(--primary);
-      color: var(--primary-ink);
-    }
+    .pagination-bar { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; font-size: 0.82rem; color: var(--muted); }
+    .page-buttons { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .page-num.active { background: var(--primary); border-color: var(--primary); color: var(--primary-ink); }
 
     dialog {
       border: 1px solid var(--border);
@@ -378,74 +153,23 @@
       background: var(--surface);
       color: var(--text);
     }
+    dialog::backdrop { background: rgba(16, 32, 43, 0.45); }
+    .modal-body { padding: 16px; display: grid; gap: 12px; max-height: 75vh; overflow-y: auto; }
+    .modal-head { padding: 14px 16px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; font-weight: 700; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
+    .field { display: grid; gap: 5px; }
+    .field label { font-size: 0.8rem; font-weight: 600; color: var(--muted); }
+    .field input, .field select, .field textarea { width: 100%; border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; background: var(--surface); color: var(--text); }
+    .modal-foot { padding: 12px 16px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 8px; }
+    .empty { text-align: center; padding: 24px; color: var(--muted); font-size: 0.9rem; }
 
-    dialog::backdrop {
-      background: rgba(16, 32, 43, 0.45);
-    }
+    .detail-card { border: 1px solid var(--border); border-radius: 8px; padding: 12px; background: var(--surface-alt); display: grid; gap: 6px; font-size: 0.88rem; }
 
-    .modal-body {
-      padding: 16px;
-      display: grid;
-      gap: 12px;
-      max-height: 75vh;
-      overflow-y: auto;
-    }
-
-    .modal-head {
-      padding: 14px 16px;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-weight: 700;
-    }
-
-    .grid-2 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 10px;
-    }
-
-    .field {
-      display: grid;
-      gap: 5px;
-    }
-
-    .field label {
-      font-size: 0.8rem;
-      font-weight: 600;
-      color: var(--muted);
-    }
-
-    .field input, .field select, .field textarea {
-      width: 100%;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 8px 10px;
-      background: var(--surface);
-      color: var(--text);
-    }
-
-    .modal-foot {
-      padding: 12px 16px;
-      border-top: 1px solid var(--border);
-      display: flex;
-      justify-content: flex-end;
-      gap: 8px;
-    }
-
-    .empty {
-      text-align: center;
-      padding: 24px;
-      color: var(--muted);
-      font-size: 0.9rem;
-    }
-
-    @media (max-width: 600px) {
-      header { padding: 10px 12px; }
-      main { padding: 12px; gap: 12px; }
-      .kpi-value { font-size: 1.25rem; }
-      th, td { padding: 8px 10px; }
+    @media print {
+      header, .kpi-grid, .tabs, .panel-head .toolbar, .pagination-bar, dialog::backdrop { display: none !important; }
+      body { background: #fff; color: #000; }
+      .panel { border: 0; box-shadow: none; padding: 0; }
+      .no-print { display: none !important; }
     }
   </style>
 </head>
@@ -453,59 +177,59 @@
   <header>
     <div class="brand">
       <div class="brand-title">
-        <span data-i18n="appTitle">CJ Tech RS Sys Adm</span>
+        <span>CJ Tech RS Sys Adm</span>
         <span id="envBadge" class="badge-env">Indoor</span>
-        <span id="netBadge" class="badge-net" data-i18n="online">Terhubung</span>
+        <span id="netBadge" class="badge-net">Terhubung</span>
       </div>
-      <div class="brand-sub" data-i18n="facilitySub">Operasional Klinis, Logistik & Rujukan</div>
+      <div class="brand-sub">Operasional Klinis, Logistik & Rujukan</div>
     </div>
 
     <div class="header-controls">
-      <button id="envToggleBtn" class="btn" type="button" data-i18n="toggleEnv">Mode Outdoor</button>
+      <button id="envToggleBtn" class="btn" type="button">Mode Outdoor</button>
       <div class="lang-group" role="group" aria-label="Language selector">
         <button class="lang-btn active" data-lang="id">ID</button>
         <button class="lang-btn" data-lang="en">EN</button>
         <button class="lang-btn" data-lang="zh">中文</button>
       </div>
-      <button id="resetBtn" class="btn btn-danger" type="button" data-i18n="resetData">Reset Data</button>
+      <button id="resetBtn" class="btn btn-danger" type="button">Reset Data</button>
     </div>
   </header>
 
   <main>
-    <section class="kpi-grid" aria-label="Key metrics">
+    <section class="kpi-grid">
       <div class="kpi-card">
-        <div class="kpi-label" data-i18n="kpiBeds">Ketersediaan Bed</div>
+        <div class="kpi-label">Ketersediaan Bed</div>
         <div class="kpi-value" id="kpiBedsVal">-</div>
         <div class="kpi-meta" id="kpiBedsMeta">-</div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-label" data-i18n="kpiTriage">Pasien Aktif</div>
+        <div class="kpi-label">Pasien Aktif</div>
         <div class="kpi-value" id="kpiPatientsVal">-</div>
         <div class="kpi-meta" id="kpiPatientsMeta">-</div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-label" data-i18n="kpiStock">Stok Kritis</div>
+        <div class="kpi-label">Stok Kritis</div>
         <div class="kpi-value" id="kpiStockVal">-</div>
         <div class="kpi-meta" id="kpiStockMeta">-</div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-label" data-i18n="kpiStaff">Staf Shift Ini</div>
+        <div class="kpi-label">Staf Shift Ini</div>
         <div class="kpi-value" id="kpiStaffVal">-</div>
         <div class="kpi-meta" id="kpiStaffMeta">-</div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-label" data-i18n="kpiReferrals">Rujukan Aktif</div>
+        <div class="kpi-label">Rujukan Aktif</div>
         <div class="kpi-value" id="kpiRefVal">-</div>
         <div class="kpi-meta" id="kpiRefMeta">-</div>
       </div>
     </section>
 
     <nav class="tabs" role="tablist">
-      <button class="tab-btn active" data-tab="triage" role="tab" data-i18n="tabTriage">Triase & Pasien</button>
-      <button class="tab-btn" data-tab="beds" role="tab" data-i18n="tabBeds">Manajemen Bed</button>
-      <button class="tab-btn" data-tab="pharmacy" role="tab" data-i18n="tabPharmacy">Farmasi & Cold-Chain</button>
-      <button class="tab-btn" data-tab="referrals" role="tab" data-i18n="tabReferrals">Rujukan & Ambulans</button>
-      <button class="tab-btn" data-tab="staff" role="tab" data-i18n="tabStaff">SDM & Shift</button>
+      <button class="tab-btn active" data-tab="triage" role="tab">Triase & Pasien</button>
+      <button class="tab-btn" data-tab="beds" role="tab">Manajemen Bed</button>
+      <button class="tab-btn" data-tab="pharmacy" role="tab">Farmasi & Cold-Chain</button>
+      <button class="tab-btn" data-tab="referrals" role="tab">Rujukan & Ambulans</button>
+      <button class="tab-btn" data-tab="staff" role="tab">SDM & Shift</button>
     </nav>
 
     <section id="tabContent" class="panel"></section>
@@ -518,246 +242,22 @@
         <button type="button" class="btn" id="closeModalBtn">✕</button>
       </div>
       <div class="modal-body" id="modalFields"></div>
-      <div class="modal-foot">
-        <button type="button" class="btn" id="cancelModalBtn" data-i18n="cancel">Batal</button>
-        <button type="submit" class="btn btn-primary" data-i18n="save">Simpan</button>
+      <div class="modal-foot" id="modalFoot">
+        <button type="button" class="btn" id="cancelModalBtn">Batal</button>
+        <button type="submit" class="btn btn-primary" id="submitModalBtn">Simpan</button>
       </div>
     </form>
   </dialog>
 
   <script>
-    const I18N = {
-      id: {
-        appTitle: "CJ Tech RS Sys Adm",
-        facilitySub: "Operasional Klinis, Logistik & Rujukan",
-        online: "Terhubung",
-        offline: "Mode Offline (Lokal)",
-        toggleEnv: "Mode Outdoor",
-        toggleIndoor: "Mode Indoor",
-        envIndoor: "Indoor",
-        envOutdoor: "Outdoor",
-        resetData: "Reset Data",
-        kpiBeds: "Ketersediaan Bed",
-        kpiTriage: "Pasien Aktif",
-        kpiStock: "Stok Kritis",
-        kpiStaff: "Staf Shift Ini",
-        kpiReferrals: "Rujukan Aktif",
-        tabTriage: "Triase & Pasien",
-        tabBeds: "Manajemen Bed",
-        tabPharmacy: "Farmasi & Cold-Chain",
-        tabReferrals: "Rujukan & Ambulans",
-        tabStaff: "SDM & Shift",
-        searchPlaceholder: "Cari nama, ID, unit, atau catatan...",
-        addPatient: "+ Registrasi Pasien",
-        addBed: "+ Tambah Bed (ID Otomatis)",
-        addSupply: "+ Tambah Item",
-        addReferral: "+ Buat Rujukan",
-        addStaff: "+ Atur Shift",
-        editItem: "Edit",
-        save: "Simpan",
-        cancel: "Batal",
-        colId: "ID",
-        colName: "Nama / Item",
-        colPatient: "Pasien",
-        colTriage: "Triase",
-        colWard: "Bangsal / Unit",
-        colStatus: "Status",
-        colAction: "Aksi",
-        colQty: "Stok / Min",
-        colTemp: "Suhu / Penyimpanan",
-        colDest: "RS Tujuan / Moda",
-        colRole: "Peran & Jadwal Shift",
-        colHandover: "Waktu Kejadian & Serah Terima",
-        eventTime: "Waktu Kejadian / Pencatatan",
-        handoverNote: "Catatan Serah Terima (Antar-Shift / Antar-Unit)",
-        handoverPlaceholder: "Ringkasan serah terima antar-shift atau antar-unit...",
-        shiftStart: "Waktu Jaga Mulai",
-        shiftEnd: "Waktu Jaga Selesai",
-        offInfo: "Informasi Libur / Keterangan",
-        offInfoPlaceholder: "Contoh: Libur terjadwal / Cuti / Pemulihan shift",
-        autoIdNote: "ID akan dibuat otomatis oleh sistem (contoh: BD-1042)",
-        triageRed: "Merah (Segera)",
-        triageAmber: "Kuning (Mendesak)",
-        triageGreen: "Hijau (Stabil)",
-        bedFree: "Tersedia",
-        bedOccupied: "Terisi",
-        bedCleaning: "Sanitasi",
-        bedDischarged: "Pulang",
-        bedLocked: "Terkunci (Pulang)",
-        statusActive: "Aktif",
-        statusDischarged: "Pulang",
-        statusEnRoute: "Dalam Perjalanan",
-        statusPending: "Menunggu Evakuasi",
-        statusCompleted: "Tiba / Selesai",
-        statusOnDuty: "Bertugas",
-        statusOnCall: "Siaga (On-Call)",
-        statusOff: "Libur",
-        toggleBed: "Ubah Status",
-        setDischarged: "Tandai Pulang",
-        advanceStatus: "Update Status",
-        adjustStock: "-1 Pakai",
-        restock: "+10 Stok",
-        prevPage: "Sebelumnya",
-        nextPage: "Berikutnya",
-        pageInfo: "Halaman {page} dari {totalPages} ({totalItems} data)",
-        emptyData: "Belum ada data. Klik tombol tambah untuk memulai.",
-        confirmReset: "Hapus seluruh data dan kosongkan penyimpanan lokal?"
-      },
-      en: {
-        appTitle: "CJ Tech RS Sys Adm",
-        facilitySub: "Operasional Klinis, Logistik & Rujukan",
-        online: "Online",
-        offline: "Offline Mode (Local)",
-        toggleEnv: "Outdoor Mode",
-        toggleIndoor: "Indoor Mode",
-        envIndoor: "Indoor",
-        envOutdoor: "Outdoor",
-        resetData: "Reset Data",
-        kpiBeds: "Available Beds",
-        kpiTriage: "Active Patients",
-        kpiStock: "Critical Stock",
-        kpiStaff: "Staff On Shift",
-        kpiReferrals: "Active Referrals",
-        tabTriage: "Triage & Patients",
-        tabBeds: "Bed Management",
-        tabPharmacy: "Pharmacy & Cold-Chain",
-        tabReferrals: "Referrals & Transport",
-        tabStaff: "Staff & Shifts",
-        searchPlaceholder: "Search name, ID, ward, or note...",
-        addPatient: "+ Register Patient",
-        addBed: "+ Add Bed (Auto ID)",
-        addSupply: "+ Add Item",
-        addReferral: "+ New Referral",
-        addStaff: "+ Assign Shift",
-        editItem: "Edit",
-        save: "Save",
-        cancel: "Cancel",
-        colId: "ID",
-        colName: "Name / Item",
-        colPatient: "Patient",
-        colTriage: "Triage",
-        colWard: "Ward / Unit",
-        colStatus: "Status",
-        colAction: "Action",
-        colQty: "Stock / Min",
-        colTemp: "Temp / Storage",
-        colDest: "Target Facility / Mode",
-        colRole: "Role & Shift Schedule",
-        colHandover: "Event Time & Handover Note",
-        eventTime: "Event / Recording Time",
-        handoverNote: "Handover Note (Inter-Shift / Inter-Unit)",
-        handoverPlaceholder: "Short handover note between shifts or units...",
-        shiftStart: "Shift Start",
-        shiftEnd: "Shift End",
-        offInfo: "Off-Duty Information",
-        offInfoPlaceholder: "e.g. Scheduled day off / Leave / Post-shift recovery",
-        autoIdNote: "ID is auto-generated by the system (e.g., BD-1042)",
-        triageRed: "Red (Immediate)",
-        triageAmber: "Yellow (Urgent)",
-        triageGreen: "Green (Non-Urgent)",
-        bedFree: "Available",
-        bedOccupied: "Occupied",
-        bedCleaning: "Cleaning",
-        bedDischarged: "Discharged",
-        bedLocked: "Locked (Discharged)",
-        statusActive: "Active",
-        statusDischarged: "Discharged",
-        statusEnRoute: "En Route",
-        statusPending: "Pending Evacuation",
-        statusCompleted: "Completed",
-        statusOnDuty: "On Duty",
-        statusOnCall: "On Call",
-        statusOff: "Off Duty",
-        toggleBed: "Cycle Status",
-        setDischarged: "Mark Discharged",
-        advanceStatus: "Advance Status",
-        adjustStock: "-1 Use",
-        restock: "+10 Restock",
-        prevPage: "Previous",
-        nextPage: "Next",
-        pageInfo: "Page {page} of {totalPages} ({totalItems} records)",
-        emptyData: "No data yet. Click add to create a record.",
-        confirmReset: "Delete all data and clear local storage?"
-      },
-      zh: {
-        appTitle: "CJ Tech RS Sys Adm",
-        facilitySub: "Operasional Klinis, Logistik & Rujukan",
-        online: "在线",
-        offline: "离线模式（本地）",
-        toggleEnv: "户外模式",
-        toggleIndoor: "室内模式",
-        envIndoor: "室内",
-        envOutdoor: "户外",
-        resetData: "重置数据",
-        kpiBeds: "可用床位",
-        kpiTriage: "在院患者",
-        kpiStock: "紧缺/冷链预警",
-        kpiStaff: "当班人员",
-        kpiReferrals: "进行中转诊",
-        tabTriage: "分诊与患者",
-        tabBeds: "床位管理",
-        tabPharmacy: "药房与冷链",
-        tabReferrals: "转诊与急救转运",
-        tabStaff: "人员与排班",
-        searchPlaceholder: "搜索姓名、编号、科室或交接记录...",
-        addPatient: "+ 登记患者",
-        addBed: "+ 添加床位（自动编号）",
-        addSupply: "+ 添加物资",
-        addReferral: "+ 新建转诊",
-        addStaff: "+ 安排排班",
-        editItem: "编辑",
-        save: "保存",
-        cancel: "取消",
-        colId: "编号",
-        colName: "姓名 / 项目",
-        colPatient: "患者",
-        colTriage: "分诊级别",
-        colWard: "病区 / 科室",
-        colStatus: "状态",
-        colAction: "操作",
-        colQty: "库存 / 最低线",
-        colTemp: "温控 / 存储",
-        colDest: "接收医院 / 交通方式",
-        colRole: "岗位与班次时间",
-        colHandover: "发生时间与交接记录",
-        eventTime: "发生/记录时间",
-        handoverNote: "交接记录（跨班次 / 跨科室）",
-        handoverPlaceholder: "简要填写班次或科室间交接说明...",
-        shiftStart: "当班开始时间",
-        shiftEnd: "当班结束时间",
-        offInfo: "休息/休假说明",
-        offInfoPlaceholder: "例如：常规轮休 / 调休 / 夜班后休息",
-        autoIdNote: "系统将自动生成床位编号（例如：BD-1042）",
-        triageRed: "红色（急救）",
-        triageAmber: "黄色（紧急）",
-        triageGreen: "绿色（普通）",
-        bedFree: "空闲",
-        bedOccupied: "占用",
-        bedCleaning: "清洁消毒",
-        bedDischarged: "已出院",
-        bedLocked: "已锁定（已出院）",
-        statusActive: "在院",
-        statusDischarged: "已出院",
-        statusEnRoute: "转运途中",
-        statusPending: "待后送",
-        statusCompleted: "已完成",
-        statusOnDuty: "当班",
-        statusOnCall: "备勤",
-        statusOff: "休息",
-        toggleBed: "切换状态",
-        setDischarged: "设为已出院",
-        advanceStatus: "更新状态",
-        adjustStock: "-1 出库",
-        restock: "+10 入库",
-        prevPage: "上一页",
-        nextPage: "下一页",
-        pageInfo: "第 {page} / {totalPages} 页（共 {totalItems} 条）",
-        emptyData: "暂无数据，请点击添加按钮录入。",
-        confirmReset: "确定清空所有数据并清除本地存储吗？"
-      }
-    };
+    const ROLES = [
+      "Kasir",
+      "Suster",
+      "Dokter Jaga",
+      "Dokter Spesialis Ibu dan Anak"
+    ];
 
-    const STORAGE_KEY = "cjtech_rs_sys_adm_v3";
+    const STORAGE_KEY = "cjtech_rs_sys_adm_v4";
     const PAGE_SIZE = 5;
 
     function nowLocalInputValue() {
@@ -770,21 +270,19 @@
       if (!val) return "-";
       const d = new Date(val);
       if (Number.isNaN(d.getTime())) return String(val);
-      return d.toLocaleString(state.lang === "zh" ? "zh-CN" : state.lang === "en" ? "en-GB" : "id-ID", {
-        day: "2-digit",
-        month: "short",
-        year: "numeric",
-        hour: "2-digit",
-        minute: "2-digit"
+      return d.toLocaleString("id-ID", {
+        day: "2-digit", month: "short", year: "numeric",
+        hour: "2-digit", minute: "2-digit"
       });
     }
 
-    function createEmptyState(lang = "id", activeTab = "triage", envMode = "indoor") {
+    function createEmptyState() {
       return {
-        lang,
-        activeTab,
-        envMode,
+        lang: "id",
+        activeTab: "triage",
+        envMode: "indoor",
         triagePage: 1,
+        bedSeq: 0,
         patients: [],
         beds: [],
         supplies: [],
@@ -795,7 +293,7 @@
 
     let state = loadState();
     let searchQuery = "";
-    let modalContext = null; // { mode: 'add'|'edit', tab: string, id?: string }
+    let modalContext = null; // { mode: 'add'|'edit'|'detail', tab: string, id?: string }
 
     function loadState() {
       try {
@@ -803,8 +301,10 @@
         if (!raw) return createEmptyState();
         const parsed = JSON.parse(raw);
         return {
-          ...createEmptyState(parsed.lang || "id", parsed.activeTab || "triage", parsed.envMode || "indoor"),
+          ...createEmptyState(),
+          ...parsed,
           triagePage: Number(parsed.triagePage) > 0 ? Number(parsed.triagePage) : 1,
+          bedSeq: Number(parsed.bedSeq) >= 0 ? Number(parsed.bedSeq) : 0,
           patients: Array.isArray(parsed.patients) ? parsed.patients : [],
           beds: Array.isArray(parsed.beds) ? parsed.beds : [],
           supplies: Array.isArray(parsed.supplies) ? parsed.supplies : [],
@@ -817,45 +317,36 @@
     }
 
     function saveState() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch {}
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
     }
 
-    function t(key) {
-      return (I18N[state.lang] && I18N[state.lang][key]) || I18N.id[key] || key;
+    function nextBedId() {
+      state.bedSeq += 1;
+      return `BD-RM${String(state.bedSeq).padStart(2, "0")}`;
+    }
+
+    function getAdmissionBlockers() {
+      const freeBeds = state.beds.filter((b) => b.status === "free");
+      const activeDoctors = state.staff.filter((s) => s.status === "onduty" && s.role === "Dokter Jaga");
+      const activeNurses = state.staff.filter((s) => s.status === "onduty" && s.role === "Suster");
+      const reasons = [];
+      if (!freeBeds.length) reasons.push("Kamar tersedia (Tersedia)");
+      if (!activeDoctors.length) reasons.push("Dokter Jaga (Bertugas)");
+      if (!activeNurses.length) reasons.push("Suster Jaga (Bertugas)");
+      return { canAdmit: reasons.length === 0, reasons, freeBeds, activeDoctors, activeNurses };
     }
 
     function applyEnvMode() {
       const isOutdoor = state.envMode === "outdoor";
       document.body.classList.toggle("outdoor-mode", isOutdoor);
-      const envBadge = document.getElementById("envBadge");
-      envBadge.textContent = isOutdoor ? t("envOutdoor") : t("envIndoor");
-      const envBtn = document.getElementById("envToggleBtn");
-      envBtn.textContent = isOutdoor ? t("toggleIndoor") : t("toggleEnv");
-    }
-
-    function applyTranslations() {
-      document.documentElement.lang = state.lang === "zh" ? "zh-CN" : state.lang;
-      document.querySelectorAll("[data-i18n]").forEach((el) => {
-        el.textContent = t(el.dataset.i18n);
-      });
-      document.querySelectorAll(".lang-btn").forEach((btn) => {
-        btn.classList.toggle("active", btn.dataset.lang === state.lang);
-      });
-      document.querySelectorAll(".tab-btn").forEach((btn) => {
-        btn.classList.toggle("active", btn.dataset.tab === state.activeTab);
-      });
-      applyEnvMode();
-      updateNetworkBadge();
-      renderKPIs();
-      renderTab();
+      document.getElementById("envBadge").textContent = isOutdoor ? "Outdoor" : "Indoor";
+      document.getElementById("envToggleBtn").textContent = isOutdoor ? "Mode Indoor" : "Mode Outdoor";
     }
 
     function updateNetworkBadge() {
       const badge = document.getElementById("netBadge");
       const online = navigator.onLine;
-      badge.textContent = online ? t("online") : t("offline");
+      badge.textContent = online ? "Terhubung" : "Mode Offline (Lokal)";
       badge.classList.toggle("offline", !online);
     }
 
@@ -863,12 +354,12 @@
       const freeBeds = state.beds.filter((b) => b.status === "free").length;
       const occupiedBeds = state.beds.filter((b) => b.status === "occupied").length;
       document.getElementById("kpiBedsVal").textContent = `${freeBeds}/${state.beds.length}`;
-      document.getElementById("kpiBedsMeta").textContent = `${occupiedBeds} ${t("bedOccupied").toLowerCase()}`;
+      document.getElementById("kpiBedsMeta").textContent = `${occupiedBeds} terisi`;
 
       const activePt = state.patients.filter((p) => p.status === "active").length;
       const redPt = state.patients.filter((p) => p.status === "active" && p.triage === "red").length;
       document.getElementById("kpiPatientsVal").textContent = activePt;
-      document.getElementById("kpiPatientsMeta").textContent = `${t("triageRed")}: ${redPt}`;
+      document.getElementById("kpiPatientsMeta").textContent = `Merah (Segera): ${redPt}`;
 
       const lowStock = state.supplies.filter((s) => s.qty <= s.min).length;
       document.getElementById("kpiStockVal").textContent = lowStock;
@@ -890,9 +381,9 @@
     }
 
     function triageBadge(level) {
-      if (level === "red") return `<span class="pill p-red">${t("triageRed")}</span>`;
-      if (level === "amber") return `<span class="pill p-amber">${t("triageAmber")}</span>`;
-      return `<span class="pill p-green">${t("triageGreen")}</span>`;
+      if (level === "red") return `<span class="pill p-red">Merah (Segera)</span>`;
+      if (level === "amber") return `<span class="pill p-amber">Kuning (Mendesak)</span>`;
+      return `<span class="pill p-green">Hijau (Stabil)</span>`;
     }
 
     function handoverCell(item) {
@@ -905,11 +396,6 @@
     function renderPagination(totalItems, currentPage, onPageChange) {
       const totalPages = Math.max(1, Math.ceil(totalItems / PAGE_SIZE));
       const safePage = Math.min(Math.max(1, currentPage), totalPages);
-      const infoText = t("pageInfo")
-        .replace("{page}", safePage)
-        .replace("{totalPages}", totalPages)
-        .replace("{totalItems}", totalItems);
-
       let numsHtml = "";
       for (let p = 1; p <= totalPages; p++) {
         numsHtml += `<button type="button" class="btn page-num ${p === safePage ? "active" : ""}" data-page="${p}">${p}</button>`;
@@ -918,26 +404,18 @@
       setTimeout(() => {
         const prevBtn = document.getElementById("prevPageBtn");
         const nextBtn = document.getElementById("nextPageBtn");
-        if (prevBtn) {
-          prevBtn.disabled = safePage <= 1;
-          prevBtn.addEventListener("click", () => onPageChange(safePage - 1));
-        }
-        if (nextBtn) {
-          nextBtn.disabled = safePage >= totalPages;
-          nextBtn.addEventListener("click", () => onPageChange(safePage + 1));
-        }
-        document.querySelectorAll(".page-num").forEach((b) => {
-          b.addEventListener("click", () => onPageChange(Number(b.dataset.page)));
-        });
+        if (prevBtn) { prevBtn.disabled = safePage <= 1; prevBtn.addEventListener("click", () => onPageChange(safePage - 1)); }
+        if (nextBtn) { nextBtn.disabled = safePage >= totalPages; nextBtn.addEventListener("click", () => onPageChange(safePage + 1)); }
+        document.querySelectorAll(".page-num").forEach((b) => b.addEventListener("click", () => onPageChange(Number(b.dataset.page))));
       }, 0);
 
       return `
         <div class="pagination-bar">
-          <span>${escapeHtml(infoText)}</span>
+          <span>Halaman ${safePage} dari ${totalPages} (${totalItems} data)</span>
           <div class="page-buttons">
-            <button type="button" class="btn" id="prevPageBtn">${t("prevPage")}</button>
+            <button type="button" class="btn" id="prevPageBtn">Sebelumnya</button>
             ${numsHtml}
-            <button type="button" class="btn" id="nextPageBtn">${t("nextPage")}</button>
+            <button type="button" class="btn" id="nextPageBtn">Berikutnya</button>
           </div>
         </div>
       `;
@@ -948,6 +426,7 @@
       const tab = state.activeTab;
 
       if (tab === "triage") {
+        const check = getAdmissionBlockers();
         const filtered = state.patients.filter(matchesSearch);
         const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
         if (state.triagePage > totalPages) state.triagePage = totalPages;
@@ -956,40 +435,59 @@
 
         container.innerHTML = `
           <div class="panel-head">
-            <h2 class="panel-title">${t("tabTriage")}</h2>
+            <h2 class="panel-title">Triase & Pasien</h2>
             <div class="toolbar">
-              <input class="search-input" id="searchBox" value="${escapeHtml(searchQuery)}" placeholder="${escapeHtml(t("searchPlaceholder"))}" />
-              <button class="btn btn-primary" id="openAddBtn">${t("addPatient")}</button>
+              <input class="search-input" id="searchBox" value="${escapeHtml(searchQuery)}" placeholder="Cari nama, ID, unit, atau catatan..." />
+              <button class="btn btn-primary" id="openAddBtn" ${check.canAdmit ? "" : "disabled"}>+ Registrasi Pasien</button>
             </div>
           </div>
+          ${!check.canAdmit ? `
+            <div class="alert-box">
+              Pasien belum bisa masuk. Syarat wajib yang belum terpenuhi: ${escapeHtml(check.reasons.join(", "))}.
+            </div>
+          ` : ""}
           <div class="table-wrap">
             <table>
               <thead>
                 <tr>
-                  <th>${t("colId")}</th>
-                  <th>${t("colName")}</th>
-                  <th>${t("colTriage")}</th>
-                  <th>${t("colWard")}</th>
-                  <th>${t("colStatus")}</th>
-                  <th>${t("colHandover")}</th>
-                  <th>${t("colAction")}</th>
+                  <th>ID</th>
+                  <th>Nama Pasien</th>
+                  <th>Triase</th>
+                  <th>Kamar / Unit</th>
+                  <th>Status</th>
+                  <th>Waktu Kejadian & Serah Terima</th>
+                  <th class="no-print">Aksi</th>
                 </tr>
               </thead>
               <tbody>
-                ${rows.length ? rows.map((p) => `
-                  <tr>
-                    <td><strong>${escapeHtml(p.id)}</strong></td>
-                    <td>${escapeHtml(p.name)}</td>
-                    <td>${triageBadge(p.triage)}</td>
-                    <td>${escapeHtml(p.ward)}</td>
-                    <td><span class="pill ${p.status === "active" ? "p-green" : "p-neutral"}">${p.status === "active" ? t("statusActive") : t("statusDischarged")}</span></td>
-                    <td>${handoverCell(p)}</td>
-                    <td style="display:flex;gap:6px;flex-wrap:wrap;">
-                      <button class="btn" onclick="openEditModal('triage', '${p.id}')">${t("editItem")}</button>
-                      <button class="btn" onclick="togglePatientStatus('${p.id}')">${t("advanceStatus")}</button>
-                    </td>
-                  </tr>
-                `).join("") : `<tr><td colspan="7" class="empty">${t("emptyData")}</td></tr>`}
+                ${rows.length ? rows.map((p) => {
+                  const isDischarged = p.status === "discharged";
+                  return `
+                    <tr>
+                      <td><strong>${escapeHtml(p.id)}</strong></td>
+                      <td>${escapeHtml(p.name)}</td>
+                      <td>${triageBadge(p.triage)}</td>
+                      <td>
+                        <div><strong>${escapeHtml(p.bedId || "-")}</strong> · ${escapeHtml(p.ward)}</div>
+                        <span class="sub-note">Dr: ${escapeHtml(p.doctorName || "-")} | Ns: ${escapeHtml(p.nurseName || "-")}</span>
+                      </td>
+                      <td><span class="pill ${isDischarged ? "p-neutral" : "p-green"}">${isDischarged ? "Pulang" : "Aktif"}</span></td>
+                      <td>${handoverCell(p)}</td>
+                      <td class="no-print" style="display:flex;gap:6px;flex-wrap:wrap;">
+                        ${isDischarged
+                          ? `
+                            <button class="btn" onclick="openPatientDetail('${p.id}')">Detail Pasien</button>
+                            <button class="btn btn-primary" onclick="printPatient('${p.id}')">Print</button>
+                          `
+                          : `
+                            <button class="btn" onclick="openEditModal('triage', '${p.id}')">Edit</button>
+                            <button class="btn" onclick="dischargePatient('${p.id}')">Update Status (Pulang)</button>
+                          `
+                        }
+                      </td>
+                    </tr>
+                  `;
+                }).join("") : `<tr><td colspan="7" class="empty">Belum ada data.</td></tr>`}
               </tbody>
             </table>
           </div>
@@ -1003,29 +501,29 @@
         const rows = state.beds.filter(matchesSearch);
         container.innerHTML = `
           <div class="panel-head">
-            <h2 class="panel-title">${t("tabBeds")}</h2>
+            <h2 class="panel-title">Manajemen Bed</h2>
             <div class="toolbar">
-              <input class="search-input" id="searchBox" value="${escapeHtml(searchQuery)}" placeholder="${escapeHtml(t("searchPlaceholder"))}" />
-              <button class="btn btn-primary" id="openAddBtn">${t("addBed")}</button>
+              <input class="search-input" id="searchBox" value="${escapeHtml(searchQuery)}" placeholder="Cari ID kamar, unit, atau pasien..." />
+              <button class="btn btn-primary" id="openAddBtn">+ Tambah Bed (BD-RM01, dst.)</button>
             </div>
           </div>
           <div class="table-wrap">
             <table>
               <thead>
                 <tr>
-                  <th>${t("colId")}</th>
-                  <th>${t("colWard")}</th>
-                  <th>${t("colStatus")}</th>
-                  <th>${t("colPatient")}</th>
-                  <th>${t("colHandover")}</th>
-                  <th>${t("colAction")}</th>
+                  <th>ID Kamar</th>
+                  <th>Bangsal / Unit</th>
+                  <th>Status</th>
+                  <th>Pasien</th>
+                  <th>Waktu Kejadian & Serah Terima</th>
+                  <th>Aksi</th>
                 </tr>
               </thead>
               <tbody>
                 ${rows.length ? rows.map((b) => {
                   const isDischarged = b.status === "discharged";
                   const cls = b.status === "free" ? "p-green" : b.status === "occupied" ? "p-red" : isDischarged ? "p-neutral" : "p-amber";
-                  const lbl = b.status === "free" ? t("bedFree") : b.status === "occupied" ? t("bedOccupied") : isDischarged ? t("bedDischarged") : t("bedCleaning");
+                  const lbl = b.status === "free" ? "Tersedia" : b.status === "occupied" ? "Terisi" : isDischarged ? "Pulang" : "Sanitasi";
                   return `
                     <tr>
                       <td><strong>${escapeHtml(b.id)}</strong></td>
@@ -1035,17 +533,17 @@
                       <td>${handoverCell(b)}</td>
                       <td style="display:flex;gap:6px;flex-wrap:wrap;">
                         ${isDischarged
-                          ? `<button class="btn" disabled>${t("bedLocked")}</button>`
+                          ? `<button class="btn" disabled>Terkunci (Pulang)</button>`
                           : `
-                            <button class="btn" onclick="cycleBed('${b.id}')">${t("toggleBed")}</button>
-                            <button class="btn" onclick="markBedDischarged('${b.id}')">${t("setDischarged")}</button>
-                            <button class="btn" onclick="openEditModal('beds', '${b.id}')">${t("editItem")}</button>
+                            <button class="btn" onclick="cycleBed('${b.id}')">Ubah Status</button>
+                            <button class="btn" onclick="markBedDischarged('${b.id}')">Pulang</button>
+                            <button class="btn" onclick="openEditModal('beds', '${b.id}')">Edit</button>
                           `
                         }
                       </td>
                     </tr>
                   `;
-                }).join("") : `<tr><td colspan="6" class="empty">${t("emptyData")}</td></tr>`}
+                }).join("") : `<tr><td colspan="6" class="empty">Belum ada data bed.</td></tr>`}
               </tbody>
             </table>
           </div>
@@ -1054,23 +552,17 @@
         const rows = state.supplies.filter(matchesSearch);
         container.innerHTML = `
           <div class="panel-head">
-            <h2 class="panel-title">${t("tabPharmacy")}</h2>
+            <h2 class="panel-title">Farmasi & Cold-Chain</h2>
             <div class="toolbar">
-              <input class="search-input" id="searchBox" value="${escapeHtml(searchQuery)}" placeholder="${escapeHtml(t("searchPlaceholder"))}" />
-              <button class="btn btn-primary" id="openAddBtn">${t("addSupply")}</button>
+              <input class="search-input" id="searchBox" value="${escapeHtml(searchQuery)}" placeholder="Cari item atau penyimpanan..." />
+              <button class="btn btn-primary" id="openAddBtn">+ Tambah Item</button>
             </div>
           </div>
           <div class="table-wrap">
             <table>
               <thead>
                 <tr>
-                  <th>${t("colId")}</th>
-                  <th>${t("colName")}</th>
-                  <th>${t("colQty")}</th>
-                  <th>${t("colTemp")}</th>
-                  <th>${t("colStatus")}</th>
-                  <th>${t("colHandover")}</th>
-                  <th>${t("colAction")}</th>
+                  <th>ID</th><th>Nama Item</th><th>Stok / Min</th><th>Suhu / Penyimpanan</th><th>Status</th><th>Waktu Kejadian & Serah Terima</th><th>Aksi</th>
                 </tr>
               </thead>
               <tbody>
@@ -1082,16 +574,16 @@
                       <td>${escapeHtml(s.name)}</td>
                       <td><strong>${s.qty}</strong> / ${s.min}</td>
                       <td>${escapeHtml(s.storage)}</td>
-                      <td><span class="pill ${low ? "p-red" : "p-green"}">${low ? t("kpiStock") : t("bedFree")}</span></td>
+                      <td><span class="pill ${low ? "p-red" : "p-green"}">${low ? "Stok Kritis" : "Aman"}</span></td>
                       <td>${handoverCell(s)}</td>
                       <td style="display:flex;gap:6px;flex-wrap:wrap;">
-                        <button class="btn" onclick="adjustStock('${s.id}', -1)">${t("adjustStock")}</button>
-                        <button class="btn" onclick="adjustStock('${s.id}', 10)">${t("restock")}</button>
-                        <button class="btn" onclick="openEditModal('pharmacy', '${s.id}')">${t("editItem")}</button>
+                        <button class="btn" onclick="adjustStock('${s.id}', -1)">-1 Pakai</button>
+                        <button class="btn" onclick="adjustStock('${s.id}', 10)">+10 Stok</button>
+                        <button class="btn" onclick="openEditModal('pharmacy', '${s.id}')">Edit</button>
                       </td>
                     </tr>
                   `;
-                }).join("") : `<tr><td colspan="7" class="empty">${t("emptyData")}</td></tr>`}
+                }).join("") : `<tr><td colspan="7" class="empty">Belum ada data farmasi.</td></tr>`}
               </tbody>
             </table>
           </div>
@@ -1100,30 +592,25 @@
         const rows = state.referrals.filter(matchesSearch);
         container.innerHTML = `
           <div class="panel-head">
-            <h2 class="panel-title">${t("tabReferrals")}</h2>
+            <h2 class="panel-title">Rujukan & Ambulans</h2>
             <div class="toolbar">
-              <input class="search-input" id="searchBox" value="${escapeHtml(searchQuery)}" placeholder="${escapeHtml(t("searchPlaceholder"))}" />
-              <button class="btn btn-primary" id="openAddBtn">${t("addReferral")}</button>
+              <input class="search-input" id="searchBox" value="${escapeHtml(searchQuery)}" placeholder="Cari pasien atau RS tujuan..." />
+              <button class="btn btn-primary" id="openAddBtn">+ Buat Rujukan</button>
             </div>
           </div>
           <div class="table-wrap">
             <table>
               <thead>
                 <tr>
-                  <th>${t("colId")}</th>
-                  <th>${t("colPatient")}</th>
-                  <th>${t("colDest")}</th>
-                  <th>${t("colStatus")}</th>
-                  <th>${t("colHandover")}</th>
-                  <th>${t("colAction")}</th>
+                  <th>ID</th><th>Pasien</th><th>RS Tujuan / Moda</th><th>Status</th><th>Waktu Kejadian & Serah Terima</th><th>Aksi</th>
                 </tr>
               </thead>
               <tbody>
                 ${rows.length ? rows.map((r) => {
                   const map = {
-                    pending: ["p-amber", t("statusPending")],
-                    enroute: ["p-red", t("statusEnRoute")],
-                    completed: ["p-green", t("statusCompleted")]
+                    pending: ["p-amber", "Menunggu Evakuasi"],
+                    enroute: ["p-red", "Dalam Perjalanan"],
+                    completed: ["p-green", "Tiba / Selesai"]
                   };
                   const [cls, lbl] = map[r.status] || map.pending;
                   return `
@@ -1134,12 +621,12 @@
                       <td><span class="pill ${cls}">${lbl}</span></td>
                       <td>${handoverCell(r)}</td>
                       <td style="display:flex;gap:6px;flex-wrap:wrap;">
-                        <button class="btn" onclick="cycleReferral('${r.id}')">${t("advanceStatus")}</button>
-                        <button class="btn" onclick="openEditModal('referrals', '${r.id}')">${t("editItem")}</button>
+                        <button class="btn" onclick="cycleReferral('${r.id}')">Update Status</button>
+                        <button class="btn" onclick="openEditModal('referrals', '${r.id}')">Edit</button>
                       </td>
                     </tr>
                   `;
-                }).join("") : `<tr><td colspan="6" class="empty">${t("emptyData")}</td></tr>`}
+                }).join("") : `<tr><td colspan="6" class="empty">Belum ada data rujukan.</td></tr>`}
               </tbody>
             </table>
           </div>
@@ -1148,57 +635,47 @@
         const rows = state.staff.filter(matchesSearch);
         container.innerHTML = `
           <div class="panel-head">
-            <h2 class="panel-title">${t("tabStaff")}</h2>
+            <h2 class="panel-title">SDM & Shift</h2>
             <div class="toolbar">
-              <input class="search-input" id="searchBox" value="${escapeHtml(searchQuery)}" placeholder="${escapeHtml(t("searchPlaceholder"))}" />
-              <button class="btn btn-primary" id="openAddBtn">${t("addStaff")}</button>
+              <input class="search-input" id="searchBox" value="${escapeHtml(searchQuery)}" placeholder="Cari nama, peran, atau jadwal..." />
+              <button class="btn btn-primary" id="openAddBtn">+ Atur Shift</button>
             </div>
           </div>
           <div class="table-wrap">
             <table>
               <thead>
                 <tr>
-                  <th>${t("colId")}</th>
-                  <th>${t("colName")}</th>
-                  <th>${t("colRole")}</th>
-                  <th>${t("colStatus")}</th>
-                  <th>${t("colHandover")}</th>
-                  <th>${t("colAction")}</th>
+                  <th>ID</th><th>Nama</th><th>Peran & Jadwal</th><th>Status</th><th>Waktu Kejadian & Serah Terima</th><th>Aksi</th>
                 </tr>
               </thead>
               <tbody>
                 ${rows.length ? rows.map((st) => {
                   const map = {
-                    onduty: ["p-green", t("statusOnDuty")],
-                    oncall: ["p-amber", t("statusOnCall")],
-                    off: ["p-neutral", t("statusOff")]
+                    onduty: ["p-green", "Bertugas"],
+                    oncall: ["p-amber", "Siaga (On-Call)"],
+                    off: ["p-neutral", "Libur"]
                   };
                   const [cls, lbl] = map[st.status] || map.off;
-                  let scheduleDetail = "";
+                  let detail = "";
                   if (st.status === "onduty") {
-                    const startStr = st.shiftStart ? formatDateTime(st.shiftStart) : "-";
-                    const endStr = st.shiftEnd ? formatDateTime(st.shiftEnd) : "-";
-                    scheduleDetail = `<span class="sub-note">${escapeHtml(startStr)} → ${escapeHtml(endStr)}</span>`;
+                    detail = `<span class="sub-note">Jaga: ${escapeHtml(formatDateTime(st.shiftStart))} → ${escapeHtml(formatDateTime(st.shiftEnd))}</span>`;
                   } else if (st.status === "off") {
-                    scheduleDetail = `<span class="sub-note">${escapeHtml(st.offInfo || t("statusOff"))}</span>`;
+                    detail = `<span class="sub-note">Info Libur: ${escapeHtml(st.offInfo || "Libur terjadwal")}</span>`;
                   }
                   return `
                     <tr>
                       <td><strong>${escapeHtml(st.id)}</strong></td>
                       <td>${escapeHtml(st.name)}</td>
-                      <td>
-                        <div>${escapeHtml(st.role)}</div>
-                        ${scheduleDetail}
-                      </td>
+                      <td><div><strong>${escapeHtml(st.role)}</strong></div>${detail}</td>
                       <td><span class="pill ${cls}">${lbl}</span></td>
                       <td>${handoverCell(st)}</td>
                       <td style="display:flex;gap:6px;flex-wrap:wrap;">
-                        <button class="btn" onclick="openEditModal('staff', '${st.id}')">${t("editItem")}</button>
-                        <button class="btn" onclick="cycleStaff('${st.id}')">${t("advanceStatus")}</button>
+                        <button class="btn" onclick="openEditModal('staff', '${st.id}')">Edit</button>
+                        <button class="btn" onclick="cycleStaff('${st.id}')">Update Status</button>
                       </td>
                     </tr>
                   `;
-                }).join("") : `<tr><td colspan="6" class="empty">${t("emptyData")}</td></tr>`}
+                }).join("") : `<tr><td colspan="6" class="empty">Belum ada data SDM & shift.</td></tr>`}
               </tbody>
             </table>
           </div>
@@ -1217,11 +694,19 @@
       if (addBtn) addBtn.addEventListener("click", openAddModal);
     }
 
-    window.togglePatientStatus = function (id) {
+    window.dischargePatient = function (id) {
       const p = state.patients.find((x) => x.id === id);
-      if (!p) return;
-      p.status = p.status === "active" ? "discharged" : "active";
+      if (!p || p.status === "discharged") return;
+      p.status = "discharged";
       p.eventTime = nowLocalInputValue();
+      if (!p.handoverNote) p.handoverNote = "Pasien dipulangkan.";
+      const bed = state.beds.find((b) => b.id === p.bedId);
+      if (bed && bed.status !== "discharged") {
+        bed.status = "cleaning";
+        bed.patient = "-";
+        bed.eventTime = p.eventTime;
+        bed.handoverNote = `Pasien ${p.name} (${p.id}) pulang, perlu sanitasi kamar.`;
+      }
       saveState();
       renderKPIs();
       renderTab();
@@ -1243,8 +728,9 @@
       const b = state.beds.find((x) => x.id === id);
       if (!b || b.status === "discharged") return;
       b.status = "discharged";
+      b.patient = "-";
       b.eventTime = nowLocalInputValue();
-      if (!b.handoverNote) b.handoverNote = t("bedDischarged");
+      if (!b.handoverNote) b.handoverNote = "Status kamar ditandai Pulang (terkunci).";
       saveState();
       renderKPIs();
       renderTab();
@@ -1277,9 +763,7 @@
       if (!st) return;
       st.status = order[(order.indexOf(st.status) + 1) % order.length];
       st.eventTime = nowLocalInputValue();
-      if (st.status === "onduty" && !st.shiftStart) {
-        st.shiftStart = nowLocalInputValue();
-      }
+      if (st.status === "onduty" && !st.shiftStart) st.shiftStart = nowLocalInputValue();
       saveState();
       renderKPIs();
       renderTab();
@@ -1288,183 +772,239 @@
     const dialog = document.getElementById("formDialog");
     const modalFields = document.getElementById("modalFields");
     const modalTitle = document.getElementById("modalTitle");
+    const modalFoot = document.getElementById("modalFoot");
+
+    function resetModalFooter() {
+      modalFoot.innerHTML = `
+        <button type="button" class="btn" id="cancelModalBtn">Batal</button>
+        <button type="submit" class="btn btn-primary" id="submitModalBtn">Simpan</button>
+      `;
+      document.getElementById("cancelModalBtn").addEventListener("click", () => dialog.close());
+    }
+
+    window.openPatientDetail = function (id) {
+      const p = state.patients.find((x) => x.id === id);
+      if (!p) return;
+      modalContext = { mode: "detail", tab: "triage", id };
+      modalTitle.textContent = `Detail Pasien — ${p.id}`;
+      modalFields.innerHTML = `
+        <div class="detail-card">
+          <div><strong>ID Pasien:</strong> ${escapeHtml(p.id)}</div>
+          <div><strong>Nama:</strong> ${escapeHtml(p.name)}</div>
+          <div><strong>Status:</strong> Pulang</div>
+          <div><strong>Kamar / Unit:</strong> ${escapeHtml(p.bedId || "-")} · ${escapeHtml(p.ward)}</div>
+          <div><strong>Dokter Jaga:</strong> ${escapeHtml(p.doctorName || "-")}</div>
+          <div><strong>Suster Jaga:</strong> ${escapeHtml(p.nurseName || "-")}</div>
+          <div><strong>Waktu Pencatatan:</strong> ${escapeHtml(formatDateTime(p.eventTime))}</div>
+          <div><strong>Catatan Serah Terima:</strong> ${escapeHtml(p.handoverNote || "-")}</div>
+        </div>
+      `;
+      modalFoot.innerHTML = `
+        <button type="button" class="btn" id="closeDetailBtn">Tutup</button>
+        <button type="button" class="btn btn-primary" id="printDetailBtn">Print</button>
+      `;
+      document.getElementById("closeDetailBtn").addEventListener("click", () => dialog.close());
+      document.getElementById("printDetailBtn").addEventListener("click", () => window.print());
+      dialog.showModal();
+    };
+
+    window.printPatient = function (id) {
+      window.openPatientDetail(id);
+      setTimeout(() => window.print(), 150);
+    };
 
     function commonHandoverFields(item = {}) {
-      const timeVal = item.eventTime || nowLocalInputValue();
-      const noteVal = item.handoverNote || "";
       return `
         <div class="field">
-          <label>${t("eventTime")}</label>
-          <input type="datetime-local" name="eventTime" value="${escapeHtml(timeVal)}" required />
+          <label>Waktu Kejadian / Pencatatan</label>
+          <input type="datetime-local" name="eventTime" value="${escapeHtml(item.eventTime || nowLocalInputValue())}" required />
         </div>
         <div class="field">
-          <label>${t("handoverNote")}</label>
-          <textarea name="handoverNote" rows="2" placeholder="${escapeHtml(t("handoverPlaceholder"))}">${escapeHtml(noteVal)}</textarea>
+          <label>Catatan Serah Terima (Antar-Shift / Antar-Unit)</label>
+          <textarea name="handoverNote" rows="2" placeholder="Catatan singkat serah terima...">${escapeHtml(item.handoverNote || "")}</textarea>
         </div>
       `;
     }
 
-    function staffScheduleFields(st = {}) {
-      const statusVal = st.status || "onduty";
-      const startVal = st.shiftStart || nowLocalInputValue();
-      const endVal = st.shiftEnd || "";
-      const offVal = st.offInfo || "";
-      return `
-        <div class="field">
-          <label>${t("colStatus")}</label>
-          <select name="status" id="staffStatusSelect">
-            <option value="onduty" ${statusVal === "onduty" ? "selected" : ""}>${t("statusOnDuty")}</option>
-            <option value="oncall" ${statusVal === "oncall" ? "selected" : ""}>${t("statusOnCall")}</option>
-            <option value="off" ${statusVal === "off" ? "selected" : ""}>${t("statusOff")}</option>
-          </select>
-        </div>
-        <div id="dutyTimeFields" class="grid-2" style="${statusVal === "onduty" ? "" : "display:none;"}">
-          <div class="field">
-            <label>${t("shiftStart")}</label>
-            <input type="datetime-local" name="shiftStart" value="${escapeHtml(startVal)}" />
-          </div>
-          <div class="field">
-            <label>${t("shiftEnd")}</label>
-            <input type="datetime-local" name="shiftEnd" value="${escapeHtml(endVal)}" />
-          </div>
-        </div>
-        <div id="offInfoField" class="field" style="${statusVal === "off" ? "" : "display:none;"}">
-          <label>${t("offInfo")}</label>
-          <input name="offInfo" value="${escapeHtml(offVal)}" placeholder="${escapeHtml(t("offInfoPlaceholder"))}" />
-        </div>
-      `;
-    }
-
-    function bindStaffModalListeners() {
-      const sel = document.getElementById("staffStatusSelect");
-      if (!sel) return;
-      sel.addEventListener("change", () => {
-        const dutyBox = document.getElementById("dutyTimeFields");
-        const offBox = document.getElementById("offInfoField");
-        if (dutyBox) dutyBox.style.display = sel.value === "onduty" ? "grid" : "none";
-        if (offBox) offBox.style.display = sel.value === "off" ? "grid" : "none";
-      });
-    }
-
-    function buildFormForTab(tab, item = {}) {
+    function buildFormForTab(tab, item = {}, isEdit = false) {
       if (tab === "triage") {
+        const check = getAdmissionBlockers();
+        const bedOptions = isEdit
+          ? `<option value="${escapeHtml(item.bedId || "")}" selected>${escapeHtml(item.bedId || "-")} (${escapeHtml(item.ward || "")})</option>`
+          : check.freeBeds.map((b) => `<option value="${escapeHtml(b.id)}">${escapeHtml(b.id)} — ${escapeHtml(b.ward)}</option>`).join("");
+        const docOptions = isEdit
+          ? `<option value="${escapeHtml(item.doctorName || "")}" selected>${escapeHtml(item.doctorName || "-")}</option>`
+          : check.activeDoctors.map((d) => `<option value="${escapeHtml(d.name)}">${escapeHtml(d.name)} (Dokter Jaga)</option>`).join("");
+        const nurseOptions = isEdit
+          ? `<option value="${escapeHtml(item.nurseName || "")}" selected>${escapeHtml(item.nurseName || "-")}</option>`
+          : check.activeNurses.map((n) => `<option value="${escapeHtml(n.name)}">${escapeHtml(n.name)} (Suster)</option>`).join("");
+
         return `
-          <div class="field"><label>${t("colName")}</label><input name="name" value="${escapeHtml(item.name || "")}" required /></div>
-          <div class="field"><label>${t("colTriage")}</label>
+          <div class="field"><label>Nama Pasien</label><input name="name" value="${escapeHtml(item.name || "")}" required /></div>
+          <div class="field"><label>Triase</label>
             <select name="triage">
-              <option value="red" ${item.triage === "red" ? "selected" : ""}>${t("triageRed")}</option>
-              <option value="amber" ${item.triage === "amber" ? "selected" : ""}>${t("triageAmber")}</option>
-              <option value="green" ${(!item.triage || item.triage === "green") ? "selected" : ""}>${t("triageGreen")}</option>
+              <option value="red" ${item.triage === "red" ? "selected" : ""}>Merah (Segera)</option>
+              <option value="amber" ${item.triage === "amber" ? "selected" : ""}>Kuning (Mendesak)</option>
+              <option value="green" ${(!item.triage || item.triage === "green") ? "selected" : ""}>Hijau (Stabil)</option>
             </select>
           </div>
-          <div class="field"><label>${t("colWard")}</label><input name="ward" value="${escapeHtml(item.ward || "")}" required /></div>
+          <div class="field"><label>Kamar Tersedia</label><select name="bedId" ${isEdit ? "disabled" : ""} required>${bedOptions}</select></div>
+          <div class="grid-2">
+            <div class="field"><label>Dokter Jaga Bertugas</label><select name="doctorName" ${isEdit ? "disabled" : ""} required>${docOptions}</select></div>
+            <div class="field"><label>Suster Jaga Bertugas</label><select name="nurseName" ${isEdit ? "disabled" : ""} required>${nurseOptions}</select></div>
+          </div>
+          <div class="field"><label>Unit / Catatan Tambahan</label><input name="ward" value="${escapeHtml(item.ward || "")}" placeholder="Contoh: Rawat Inap / IGD" required /></div>
           ${commonHandoverFields(item)}
         `;
       }
       if (tab === "beds") {
         return `
           <div class="field">
-            <label>${t("colId")}</label>
-            <input name="idDisplay" value="${escapeHtml(item.id || t("autoIdNote"))}" disabled />
+            <label>ID Kamar (Otomatis)</label>
+            <input value="${escapeHtml(item.id || "Otomatis: BD-RM01, BD-RM02, dst.")}" disabled />
           </div>
-          <div class="field"><label>${t("colWard")}</label><input name="ward" value="${escapeHtml(item.ward || "")}" required /></div>
-          <div class="field"><label>${t("colStatus")}</label>
+          <div class="field"><label>Bangsal / Unit</label><input name="ward" value="${escapeHtml(item.ward || "")}" required /></div>
+          <div class="field"><label>Status</label>
             <select name="status">
-              <option value="free" ${(!item.status || item.status === "free") ? "selected" : ""}>${t("bedFree")}</option>
-              <option value="occupied" ${item.status === "occupied" ? "selected" : ""}>${t("bedOccupied")}</option>
-              <option value="cleaning" ${item.status === "cleaning" ? "selected" : ""}>${t("bedCleaning")}</option>
-              <option value="discharged" ${item.status === "discharged" ? "selected" : ""}>${t("bedDischarged")}</option>
+              <option value="free" ${(!item.status || item.status === "free") ? "selected" : ""}>Tersedia</option>
+              <option value="occupied" ${item.status === "occupied" ? "selected" : ""}>Terisi</option>
+              <option value="cleaning" ${item.status === "cleaning" ? "selected" : ""}>Sanitasi</option>
+              <option value="discharged" ${item.status === "discharged" ? "selected" : ""}>Pulang</option>
             </select>
           </div>
-          <div class="field"><label>${t("colPatient")}</label><input name="patient" value="${escapeHtml(item.patient && item.patient !== "-" ? item.patient : "")}" /></div>
+          <div class="field"><label>Pasien</label><input name="patient" value="${escapeHtml(item.patient && item.patient !== "-" ? item.patient : "")}" /></div>
           ${commonHandoverFields(item)}
         `;
       }
       if (tab === "pharmacy") {
         return `
-          <div class="field"><label>${t("colName")}</label><input name="name" value="${escapeHtml(item.name || "")}" required /></div>
+          <div class="field"><label>Nama Item</label><input name="name" value="${escapeHtml(item.name || "")}" required /></div>
           <div class="grid-2">
-            <div class="field"><label>Qty</label><input type="number" name="qty" min="0" value="${escapeHtml(item.qty ?? 0)}" required /></div>
-            <div class="field"><label>Min</label><input type="number" name="min" min="0" value="${escapeHtml(item.min ?? 0)}" required /></div>
+            <div class="field"><label>Stok</label><input type="number" name="qty" min="0" value="${escapeHtml(item.qty ?? 0)}" required /></div>
+            <div class="field"><label>Minimum</label><input type="number" name="min" min="0" value="${escapeHtml(item.min ?? 0)}" required /></div>
           </div>
-          <div class="field"><label>${t("colTemp")}</label><input name="storage" value="${escapeHtml(item.storage || "")}" required /></div>
+          <div class="field"><label>Suhu / Penyimpanan</label><input name="storage" value="${escapeHtml(item.storage || "")}" required /></div>
           ${commonHandoverFields(item)}
         `;
       }
       if (tab === "referrals") {
         return `
-          <div class="field"><label>${t("colPatient")}</label><input name="patient" value="${escapeHtml(item.patient || "")}" required /></div>
-          <div class="field"><label>${t("colDest")}</label><input name="dest" value="${escapeHtml(item.dest || "")}" required /></div>
+          <div class="field"><label>Pasien</label><input name="patient" value="${escapeHtml(item.patient || "")}" required /></div>
+          <div class="field"><label>RS Tujuan / Moda</label><input name="dest" value="${escapeHtml(item.dest || "")}" required /></div>
           ${commonHandoverFields(item)}
         `;
       }
       if (tab === "staff") {
+        const statusVal = item.status || "onduty";
         return `
-          <div class="field"><label>${t("colName")}</label><input name="name" value="${escapeHtml(item.name || "")}" required /></div>
-          <div class="field"><label>${t("colRole")}</label><input name="role" value="${escapeHtml(item.role || "")}" required /></div>
-          ${staffScheduleFields(item)}
+          <div class="field"><label>Nama Staf</label><input name="name" value="${escapeHtml(item.name || "")}" required /></div>
+          <div class="field"><label>Peran</label>
+            <select name="role" required>
+              ${ROLES.map((r) => `<option value="${escapeHtml(r)}" ${item.role === r ? "selected" : ""}>${escapeHtml(r)}</option>`).join("")}
+            </select>
+          </div>
+          <div class="field"><label>Status</label>
+            <select name="status" id="staffStatusSelect">
+              <option value="onduty" ${statusVal === "onduty" ? "selected" : ""}>Bertugas</option>
+              <option value="oncall" ${statusVal === "oncall" ? "selected" : ""}>Siaga (On-Call)</option>
+              <option value="off" ${statusVal === "off" ? "selected" : ""}>Libur</option>
+            </select>
+          </div>
+          <div id="dutyTimeFields" class="grid-2" style="${statusVal === "onduty" ? "" : "display:none;"}">
+            <div class="field"><label>Waktu Jaga Dari</label><input type="datetime-local" name="shiftStart" value="${escapeHtml(item.shiftStart || nowLocalInputValue())}" /></div>
+            <div class="field"><label>Sampai</label><input type="datetime-local" name="shiftEnd" value="${escapeHtml(item.shiftEnd || "")}" /></div>
+          </div>
+          <div id="offInfoField" class="field" style="${statusVal === "off" ? "" : "display:none;"}">
+            <label>Informasi Libur</label>
+            <input name="offInfo" value="${escapeHtml(item.offInfo || "")}" placeholder="Keterangan libur / cuti / pemulihan shift" />
+          </div>
           ${commonHandoverFields(item)}
         `;
       }
       return "";
     }
 
+    function bindStaffModalListeners() {
+      const sel = document.getElementById("staffStatusSelect");
+      if (!sel) return;
+      sel.addEventListener("change", () => {
+        document.getElementById("dutyTimeFields").style.display = sel.value === "onduty" ? "grid" : "none";
+        document.getElementById("offInfoField").style.display = sel.value === "off" ? "grid" : "none";
+      });
+    }
+
     function openAddModal() {
+      if (state.activeTab === "triage" && !getAdmissionBlockers().canAdmit) return;
+      resetModalFooter();
       modalContext = { mode: "add", tab: state.activeTab };
       const titleMap = {
-        triage: t("addPatient"),
-        beds: t("addBed"),
-        pharmacy: t("addSupply"),
-        referrals: t("addReferral"),
-        staff: t("addStaff")
+        triage: "+ Registrasi Pasien",
+        beds: "+ Tambah Bed",
+        pharmacy: "+ Tambah Item",
+        referrals: "+ Buat Rujukan",
+        staff: "+ Atur Shift"
       };
       modalTitle.textContent = titleMap[state.activeTab] || "Form";
-      modalFields.innerHTML = buildFormForTab(state.activeTab, {});
+      modalFields.innerHTML = buildFormForTab(state.activeTab, {}, false);
       if (state.activeTab === "staff") bindStaffModalListeners();
       dialog.showModal();
     }
 
     window.openEditModal = function (tab, id) {
-      const collectionMap = {
-        triage: state.patients,
-        beds: state.beds,
-        pharmacy: state.supplies,
-        referrals: state.referrals,
-        staff: state.staff
-      };
-      const item = (collectionMap[tab] || []).find((x) => x.id === id);
+      const map = { triage: state.patients, beds: state.beds, pharmacy: state.supplies, referrals: state.referrals, staff: state.staff };
+      const item = (map[tab] || []).find((x) => x.id === id);
       if (!item) return;
+      if (tab === "triage" && item.status === "discharged") return;
       if (tab === "beds" && item.status === "discharged") return;
 
+      resetModalFooter();
       modalContext = { mode: "edit", tab, id };
-      modalTitle.textContent = `${t("editItem")} — ${item.id}`;
-      modalFields.innerHTML = buildFormForTab(tab, item);
+      modalTitle.textContent = `Edit — ${item.id}`;
+      modalFields.innerHTML = buildFormForTab(tab, item, true);
       if (tab === "staff") bindStaffModalListeners();
       dialog.showModal();
     };
 
     document.getElementById("modalForm").addEventListener("submit", (e) => {
       e.preventDefault();
-      if (!modalContext) return;
+      if (!modalContext || modalContext.mode === "detail") return;
       const fd = new FormData(e.target);
       const data = Object.fromEntries(fd.entries());
       const { mode, tab, id } = modalContext;
 
       if (tab === "triage") {
         if (mode === "add") {
+          const check = getAdmissionBlockers();
+          if (!check.canAdmit) return;
+          const bed = state.beds.find((b) => b.id === data.bedId);
+          const doc = check.activeDoctors.find((d) => d.name === data.doctorName) || check.activeDoctors[0];
+          const nurse = check.activeNurses.find((n) => n.name === data.nurseName) || check.activeNurses[0];
+          const ptId = `PT-${Date.now().toString().slice(-4)}`;
+          const ptName = data.name.trim();
+
           state.patients.unshift({
-            id: `PT-${Date.now().toString().slice(-4)}`,
-            name: data.name.trim(),
+            id: ptId,
+            name: ptName,
             triage: data.triage,
+            bedId: bed ? bed.id : "-",
             ward: data.ward.trim(),
+            doctorName: doc ? doc.name : "-",
+            nurseName: nurse ? nurse.name : "-",
             status: "active",
             eventTime: data.eventTime || nowLocalInputValue(),
             handoverNote: (data.handoverNote || "").trim()
           });
+
+          if (bed) {
+            bed.status = "occupied";
+            bed.patient = ptName;
+            bed.eventTime = data.eventTime || nowLocalInputValue();
+            bed.handoverNote = `Masuk pasien ${ptName} (${ptId}).`;
+          }
           state.triagePage = 1;
         } else {
           const item = state.patients.find((x) => x.id === id);
-          if (item) {
+          if (item && item.status !== "discharged") {
             item.name = data.name.trim();
             item.triage = data.triage;
             item.ward = data.ward.trim();
@@ -1474,9 +1014,8 @@
         }
       } else if (tab === "beds") {
         if (mode === "add") {
-          const autoId = `BD-${Math.floor(1000 + Math.random() * 9000)}`;
           state.beds.unshift({
-            id: autoId,
+            id: nextBedId(),
             ward: data.ward.trim(),
             status: data.status,
             patient: data.status === "occupied" && data.patient?.trim() ? data.patient.trim() : "-",
@@ -1539,7 +1078,7 @@
           state.staff.unshift({
             id: `ST-${Date.now().toString().slice(-4)}`,
             name: data.name.trim(),
-            role: data.role.trim(),
+            role: data.role,
             status: data.status || "onduty",
             shiftStart: data.shiftStart || "",
             shiftEnd: data.shiftEnd || "",
@@ -1551,7 +1090,7 @@
           const item = state.staff.find((x) => x.id === id);
           if (item) {
             item.name = data.name.trim();
-            item.role = data.role.trim();
+            item.role = data.role;
             item.status = data.status || item.status;
             item.shiftStart = data.shiftStart || "";
             item.shiftEnd = data.shiftEnd || "";
@@ -1570,7 +1109,7 @@
     });
 
     document.getElementById("closeModalBtn").addEventListener("click", () => dialog.close());
-    document.getElementById("cancelModalBtn").addEventListener("click", () => dialog.close());
+    resetModalFooter();
 
     document.getElementById("envToggleBtn").addEventListener("click", () => {
       state.envMode = state.envMode === "outdoor" ? "indoor" : "outdoor";
@@ -1581,8 +1120,9 @@
     document.querySelectorAll(".lang-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         state.lang = btn.dataset.lang;
+        document.querySelectorAll(".lang-btn").forEach((b) => b.classList.toggle("active", b.dataset.lang === state.lang));
         saveState();
-        applyTranslations();
+        renderTab();
       });
     });
 
@@ -1590,20 +1130,22 @@
       btn.addEventListener("click", () => {
         state.activeTab = btn.dataset.tab;
         searchQuery = "";
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("active", b.dataset.tab === state.activeTab));
         saveState();
-        applyTranslations();
+        renderTab();
       });
     });
 
     document.getElementById("resetBtn").addEventListener("click", () => {
-      if (!confirm(t("confirmReset"))) return;
-      try {
-        localStorage.removeItem(STORAGE_KEY);
-      } catch {}
-      state = createEmptyState(state.lang, state.activeTab, state.envMode);
+      if (!confirm("Hapus seluruh data dan kosongkan penyimpanan lokal?")) return;
+      try { localStorage.removeItem(STORAGE_KEY); } catch {}
+      state = createEmptyState();
       searchQuery = "";
       saveState();
-      applyTranslations();
+      applyEnvMode();
+      updateNetworkBadge();
+      renderKPIs();
+      renderTab();
     });
 
     window.addEventListener("online", updateNetworkBadge);
@@ -1617,7 +1159,10 @@
         .replace(/"/g, "&quot;");
     }
 
-    applyTranslations();
+    applyEnvMode();
+    updateNetworkBadge();
+    renderKPIs();
+    renderTab();
   </script>
 </body>
 </html>
