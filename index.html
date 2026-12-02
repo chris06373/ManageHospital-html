@@ -461,6 +461,14 @@
       "Cairan Infus"
     ];
 
+    const PHARMACY_TX_TYPES = [
+      "Penerimaan Stok (PO)",
+      "Penyesuaian Opname",
+      "Retur Unit",
+      "Karantina / Recall",
+      "Pemusnahan"
+    ];
+
     const STORAGE_KEY = "cjtech_rs_sys_adm_v5";
     const PAGE_SIZE = 5;
 
@@ -571,7 +579,9 @@
         tempRange: s.tempRange || "",
         tempStatus: s.tempStatus || "normal",
         quarantined: Boolean(s.quarantined),
-        picName: s.picName || ""
+        txType: s.txType || "Penerimaan Stok (PO)",
+        docRef: s.docRef || "",
+        sourceDest: s.sourceDest || ""
       };
     }
 
@@ -798,10 +808,8 @@
     }
 
     function handoverCell(item) {
-      const picLine = item.picName ? `<span class="sub-note">Petugas: ${escapeHtml(item.picName)}</span>` : "";
       return `
         <div><strong>${escapeHtml(formatDateTime(item.eventTime))}</strong></div>
-        ${picLine}
         <span class="sub-note">${escapeHtml(item.handoverNote || "-")}</span>
       `;
     }
@@ -988,7 +996,7 @@
                   <th>Stok / Min / Max</th>
                   <th>Penyimpanan & Suhu</th>
                   <th>Status</th>
-                  <th>Waktu Kejadian & Serah Terima</th>
+                  <th>Referensi & Sumber/Tujuan</th>
                   <th>Aksi</th>
                 </tr>
               </thead>
@@ -1034,7 +1042,11 @@
                         <div class="pill-stack">${tempBadge}</div>
                       </td>
                       <td><span class="pill ${st.cls}">${escapeHtml(st.label)}</span></td>
-                      <td>${handoverCell(s)}</td>
+                      <td>
+                        <div><strong>${escapeHtml(s.txType)}</strong></div>
+                        <span class="sub-note">Ref: ${escapeHtml(s.docRef || "-")}</span>
+                        <span class="sub-note">Pihak: ${escapeHtml(s.sourceDest || "-")}</span>
+                      </td>
                       <td style="display:flex;gap:6px;flex-wrap:wrap;">
                         <button class="btn" onclick="adjustStock('${s.id}', -1)">-1 Pakai</button>
                         <button class="btn" onclick="adjustStock('${s.id}', 10)">+10 Stok</button>
@@ -1180,7 +1192,6 @@
       const s = state.supplies.find((x) => x.id === id);
       if (!s) return;
       s.qty = Math.max(0, (Number(s.qty) || 0) + delta);
-      s.eventTime = nowLocalInputValue();
       const actionLabel = delta > 0 ? `+${delta} stok` : `${delta} pakai`;
       addNotification(`Stok item ${s.name} (${s.id}) diubah (${actionLabel}), sisa ${s.qty} ${s.unit || ""}.`);
       saveState();
@@ -1192,7 +1203,9 @@
       const s = state.supplies.find((x) => x.id === id);
       if (!s) return;
       s.quarantined = !Boolean(s.quarantined);
-      s.eventTime = nowLocalInputValue();
+      if (s.quarantined) {
+        s.txType = "Karantina / Recall";
+      }
       addNotification(`Status karantina item ${s.name} (${s.id}) diubah menjadi ${s.quarantined ? "Karantina" : "Lepas Karantina"}.`);
       saveState();
       renderKPIs();
@@ -1270,9 +1283,9 @@
           <div><strong>Penyimpanan:</strong> ${escapeHtml(s.storage || "-")}</div>
           <div><strong>Target Suhu:</strong> ${escapeHtml(s.tempRange || "-")} · Status Suhu: ${escapeHtml(s.tempStatus)}</div>
           <div><strong>Status Item:</strong> ${escapeHtml(st.label)}${s.quarantined ? " (Dikarantina)" : ""}</div>
-          <div><strong>Penanggung Jawab:</strong> ${escapeHtml(s.picName || "-")}</div>
-          <div><strong>Waktu Kejadian / Pencatatan:</strong> ${escapeHtml(formatDateTime(s.eventTime))}</div>
-          <div><strong>Catatan Serah Terima:</strong> ${escapeHtml(s.handoverNote || "-")}</div>
+          <div><strong>Jenis Transaksi:</strong> ${escapeHtml(s.txType)}</div>
+          <div><strong>Nomor Dokumen / Referensi:</strong> ${escapeHtml(s.docRef || "-")}</div>
+          <div><strong>Pemasok / Unit Asal-Tujuan:</strong> ${escapeHtml(s.sourceDest || "-")}</div>
         </div>
       `;
       modalFoot.innerHTML = `
@@ -1419,8 +1432,15 @@
               </select>
             </div>
           </div>
-          <div class="field"><label>Petugas Penanggung Jawab</label><input name="picName" value="${escapeHtml(s.picName)}" placeholder="Nama apoteker / petugas logistik" /></div>
-          ${commonHandoverFields(s, true, true)}
+          <div class="grid-3">
+            <div class="field"><label>Jenis Transaksi</label>
+              <select name="txType">
+                ${PHARMACY_TX_TYPES.map((t) => `<option value="${escapeHtml(t)}" ${s.txType === t ? "selected" : ""}>${escapeHtml(t)}</option>`).join("")}
+              </select>
+            </div>
+            <div class="field"><label>Nomor Dokumen / Referensi</label><input name="docRef" value="${escapeHtml(s.docRef)}" placeholder="No. PO / Faktur / BA" /></div>
+            <div class="field"><label>Pemasok / Unit Asal-Tujuan</label><input name="sourceDest" value="${escapeHtml(s.sourceDest)}" placeholder="Distributor / Depo / Unit" /></div>
+          </div>
         `;
       }
       if (tab === "referrals") {
@@ -1631,16 +1651,16 @@
           storage: data.storage.trim(),
           tempRange: (data.tempRange || "").trim(),
           tempStatus: data.tempStatus || "normal",
-          picName: (data.picName || "").trim(),
-          eventTime: data.eventTime || nowLocalInputValue(),
-          handoverNote: (data.handoverNote || "").trim()
+          txType: data.txType || "Penerimaan Stok (PO)",
+          docRef: (data.docRef || "").trim(),
+          sourceDest: (data.sourceDest || "").trim()
         };
 
         if (mode === "add") {
           const medId = `MED-${Date.now().toString().slice(-4)}`;
           state.supplies.unshift(normalizeSupplyItem({
             id: medId,
-            quarantined: false,
+            quarantined: payload.txType === "Karantina / Recall",
             ...payload
           }));
           addNotification(`Item farmasi ${payload.name} (${medId}) ditambahkan (stok ${payload.qty} ${payload.unit}).`);
