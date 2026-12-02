@@ -191,7 +191,32 @@
 
     .hint-text { font-size: 0.75rem; color: var(--muted); }
 
-    /* Penjajaran Shift: Tanggal & Jam sejajar */
+    .pharm-summary-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .pharm-chip {
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .pharm-chip.warn {
+      background: var(--warn-bg);
+      border-color: #fedf89;
+      color: var(--warn);
+    }
+    .pharm-chip.danger {
+      background: var(--danger-bg);
+      border-color: #fecdca;
+      color: var(--danger);
+    }
+
     .shift-box {
       border: 1px solid var(--border);
       background: var(--surface-alt);
@@ -254,6 +279,7 @@
     .p-amber { background: var(--warn-bg); color: var(--warn); }
     .p-green { background: var(--ok-bg); color: var(--ok); }
     .p-neutral { background: var(--surface-alt); color: var(--muted); }
+    .pill-stack { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
 
     .pagination-bar { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; font-size: 0.82rem; color: var(--muted); }
     .page-buttons { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
@@ -263,7 +289,7 @@
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 0;
-      width: min(620px, calc(100vw - 20px));
+      width: min(680px, calc(100vw - 20px));
       max-height: calc(100dvh - 20px);
       box-shadow: 0 12px 32px rgba(16, 32, 43, 0.2);
       background: var(--surface);
@@ -273,6 +299,7 @@
     .modal-body { padding: 16px; display: grid; gap: 12px; max-height: 72vh; overflow-y: auto; }
     .modal-head { padding: 14px 16px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; font-weight: 700; }
     .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
     .field { display: grid; gap: 5px; min-width: 0; }
     .field label { font-size: 0.8rem; font-weight: 600; color: var(--muted); }
     .field input, .field select, .field textarea { width: 100%; min-height: 38px; border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; background: var(--surface); color: var(--text); }
@@ -281,13 +308,11 @@
 
     .detail-card { border: 1px solid var(--border); border-radius: 8px; padding: 12px; background: var(--surface-alt); display: grid; gap: 6px; font-size: 0.88rem; }
 
-    /* Tablet (<= 1024px) */
     @media (max-width: 1024px) {
       .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
       main { padding: 14px; gap: 14px; }
     }
 
-    /* HP / Mobile (<= 640px) */
     @media (max-width: 640px) {
       header { padding: 10px 12px; }
       .brand-title { font-size: 0.98rem; }
@@ -308,7 +333,7 @@
       .toolbar .search-input { flex: 1 1 100%; width: 100%; }
       .toolbar .btn-primary { width: 100%; }
 
-      .grid-2 { grid-template-columns: 1fr; }
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
 
       .shift-col-head { display: none; }
       .shift-row {
@@ -426,6 +451,16 @@
       "Dokter Spesialis Ibu dan Anak": { start: "09:00", end: "17:00", spansNextDay: false }
     };
 
+    const PHARMACY_CATEGORIES = [
+      "Obat Umum",
+      "Cold-Chain",
+      "High-Alert",
+      "LASA",
+      "Narkotika/Psikotropika",
+      "BMHP",
+      "Cairan Infus"
+    ];
+
     const STORAGE_KEY = "cjtech_rs_sys_adm_v5";
     const PAGE_SIZE = 5;
 
@@ -493,6 +528,71 @@
       });
     }
 
+    function formatDateOnly(val) {
+      if (!val) return "-";
+      const d = new Date(`${val}T00:00:00`);
+      if (Number.isNaN(d.getTime())) return String(val);
+      return d.toLocaleDateString("id-ID", {
+        day: "2-digit", month: "short", year: "numeric"
+      });
+    }
+
+    function getExpiryInfo(expiryDate) {
+      if (!expiryDate) {
+        return { code: "none", label: "Belum diatur", cls: "p-neutral", days: null };
+      }
+      const exp = new Date(`${expiryDate}T23:59:59`);
+      if (Number.isNaN(exp.getTime())) {
+        return { code: "none", label: String(expiryDate), cls: "p-neutral", days: null };
+      }
+      const now = new Date();
+      const diffDays = Math.ceil((exp.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
+      if (diffDays < 0) {
+        return { code: "expired", label: "Kedaluwarsa", cls: "p-red", days: diffDays };
+      }
+      if (diffDays <= 90) {
+        return { code: "near", label: `Sisa ${diffDays} hr`, cls: "p-amber", days: diffDays };
+      }
+      return { code: "ok", label: "FEFO Aman", cls: "p-green", days: diffDays };
+    }
+
+    function normalizeSupplyItem(s) {
+      return {
+        ...s,
+        sku: s.sku || "",
+        category: s.category || "Obat Umum",
+        unit: s.unit || "Unit",
+        batchNo: s.batchNo || "",
+        expiryDate: s.expiryDate || "",
+        qty: Number(s.qty) || 0,
+        min: Number(s.min) || 0,
+        maxQty: s.maxQty !== undefined && s.maxQty !== "" ? Number(s.maxQty) : 0,
+        storage: s.storage || "",
+        tempRange: s.tempRange || "",
+        tempStatus: s.tempStatus || "normal",
+        quarantined: Boolean(s.quarantined),
+        picName: s.picName || ""
+      };
+    }
+
+    function getPharmacyItemStatus(s) {
+      const item = normalizeSupplyItem(s);
+      const exp = getExpiryInfo(item.expiryDate);
+      if (item.quarantined || exp.code === "expired") {
+        return { label: "Karantina / Exp", cls: "p-red", isCritical: true, exp };
+      }
+      if (item.tempStatus === "excursion") {
+        return { label: "Ekskursi Suhu", cls: "p-red", isCritical: true, exp };
+      }
+      if (item.qty <= item.min) {
+        return { label: "Stok Kritis", cls: "p-red", isCritical: true, exp };
+      }
+      if (exp.code === "near") {
+        return { label: "Mendekati Exp", cls: "p-amber", isCritical: false, exp };
+      }
+      return { label: "Aman", cls: "p-green", isCritical: false, exp };
+    }
+
     function createEmptyState() {
       return {
         lang: "id",
@@ -531,7 +631,7 @@
             : [],
           patients: Array.isArray(parsed.patients) ? parsed.patients : [],
           beds: Array.isArray(parsed.beds) ? parsed.beds : [],
-          supplies: Array.isArray(parsed.supplies) ? parsed.supplies : [],
+          supplies: Array.isArray(parsed.supplies) ? parsed.supplies.map(normalizeSupplyItem) : [],
           referrals: Array.isArray(parsed.referrals) ? parsed.referrals : [],
           staff: Array.isArray(parsed.staff) ? parsed.staff : []
         };
@@ -563,7 +663,6 @@
           }
         }
       } catch {
-        // Fallback ke alamat lokal jika jaringan diblokir/tidak tersedia
       } finally {
         clearTimeout(timer);
       }
@@ -673,7 +772,7 @@
       document.getElementById("kpiPatientsVal").textContent = activePt;
       document.getElementById("kpiPatientsMeta").textContent = `Merah (Segera): ${redPt}`;
 
-      const lowStock = state.supplies.filter((s) => s.qty <= s.min).length;
+      const lowStock = state.supplies.filter((s) => getPharmacyItemStatus(s).isCritical).length;
       document.getElementById("kpiStockVal").textContent = lowStock;
       document.getElementById("kpiStockMeta").textContent = `${state.supplies.length} items`;
 
@@ -699,8 +798,10 @@
     }
 
     function handoverCell(item) {
+      const picLine = item.picName ? `<span class="sub-note">Petugas: ${escapeHtml(item.picName)}</span>` : "";
       return `
         <div><strong>${escapeHtml(formatDateTime(item.eventTime))}</strong></div>
+        ${picLine}
         <span class="sub-note">${escapeHtml(item.handoverNote || "-")}</span>
       `;
     }
@@ -853,41 +954,97 @@
           </div>
         `;
       } else if (tab === "pharmacy") {
-        const rows = state.supplies.filter(matchesSearch);
+        const normalizedAll = state.supplies.map(normalizeSupplyItem);
+        const criticalCount = normalizedAll.filter((s) => s.qty <= s.min).length;
+        const nearExpCount = normalizedAll.filter((s) => getExpiryInfo(s.expiryDate).code === "near").length;
+        const expiredOrQuarantineCount = normalizedAll.filter(
+          (s) => s.quarantined || getExpiryInfo(s.expiryDate).code === "expired"
+        ).length;
+        const excursionCount = normalizedAll.filter((s) => s.tempStatus === "excursion").length;
+
+        const rows = normalizedAll.filter(matchesSearch);
+
         container.innerHTML = `
           <div class="panel-head">
             <h2 class="panel-title">Farmasi & Cold-Chain</h2>
             <div class="toolbar">
-              <input class="search-input" id="searchBox" value="${escapeHtml(searchQuery)}" placeholder="Cari item atau penyimpanan..." />
+              <input class="search-input" id="searchBox" value="${escapeHtml(searchQuery)}" placeholder="Cari SKU, batch, item, kategori, atau penyimpanan..." />
               <button class="btn btn-primary" id="openAddBtn">+ Tambah Item</button>
             </div>
+          </div>
+          <div class="pharm-summary-strip">
+            <span class="pharm-chip ${criticalCount > 0 ? "danger" : ""}">Stok Kritis: ${criticalCount}</span>
+            <span class="pharm-chip ${nearExpCount > 0 ? "warn" : ""}">Mendekati Exp (≤90 hr): ${nearExpCount}</span>
+            <span class="pharm-chip ${expiredOrQuarantineCount > 0 ? "danger" : ""}">Kedaluwarsa / Karantina: ${expiredOrQuarantineCount}</span>
+            <span class="pharm-chip ${excursionCount > 0 ? "danger" : ""}">Ekskursi Suhu: ${excursionCount}</span>
           </div>
           <div class="table-wrap">
             <table>
               <thead>
                 <tr>
-                  <th>ID</th><th>Nama Item</th><th>Stok / Min</th><th>Suhu / Penyimpanan</th><th>Status</th><th>Waktu Kejadian & Serah Terima</th><th>Aksi</th>
+                  <th>ID / SKU & Item</th>
+                  <th>Kategori & Risiko</th>
+                  <th>Batch & Exp. (FEFO)</th>
+                  <th>Stok / Min / Max</th>
+                  <th>Penyimpanan & Suhu</th>
+                  <th>Status</th>
+                  <th>Waktu Kejadian & Serah Terima</th>
+                  <th>Aksi</th>
                 </tr>
               </thead>
               <tbody>
                 ${rows.length ? rows.map((s) => {
-                  const low = s.qty <= s.min;
+                  const st = getPharmacyItemStatus(s);
+                  const riskPillCls = (s.category === "High-Alert" || s.category === "Narkotika/Psikotropika")
+                    ? "p-red"
+                    : (s.category === "Cold-Chain" || s.category === "LASA")
+                      ? "p-amber"
+                      : "p-neutral";
+                  const tempBadge = s.tempStatus === "excursion"
+                    ? `<span class="pill p-red">Ekskursi Suhu</span>`
+                    : s.tempStatus === "normal"
+                      ? `<span class="pill p-green">Suhu Normal</span>`
+                      : `<span class="pill p-neutral">Non Cold-Chain</span>`;
+                  const maxLabel = s.maxQty > 0 ? ` / Max ${s.maxQty}` : "";
+
                   return `
                     <tr>
-                      <td><strong>${escapeHtml(s.id)}</strong></td>
-                      <td>${escapeHtml(s.name)}</td>
-                      <td><strong>${s.qty}</strong> / ${s.min}</td>
-                      <td>${escapeHtml(s.storage)}</td>
-                      <td><span class="pill ${low ? "p-red" : "p-green"}">${low ? "Stok Kritis" : "Aman"}</span></td>
+                      <td>
+                        <strong>${escapeHtml(s.id)}</strong> · ${escapeHtml(s.name)}
+                        <span class="sub-note">SKU/GTIN: ${escapeHtml(s.sku || "-")}</span>
+                      </td>
+                      <td>
+                        <span class="pill ${riskPillCls}">${escapeHtml(s.category)}</span>
+                        <span class="sub-note">Satuan: ${escapeHtml(s.unit)}</span>
+                      </td>
+                      <td>
+                        <div><strong>${escapeHtml(s.batchNo || "-")}</strong></div>
+                        <span class="sub-note">Exp: ${escapeHtml(formatDateOnly(s.expiryDate))}</span>
+                        <div class="pill-stack">
+                          <span class="pill ${st.exp.cls}">${escapeHtml(st.exp.label)}</span>
+                        </div>
+                      </td>
+                      <td>
+                        <strong>${s.qty}</strong> / ${s.min}${maxLabel}
+                        <span class="sub-note">Satuan: ${escapeHtml(s.unit)}</span>
+                      </td>
+                      <td>
+                        <div><strong>${escapeHtml(s.storage || "-")}</strong></div>
+                        <span class="sub-note">Target: ${escapeHtml(s.tempRange || "-")}</span>
+                        <div class="pill-stack">${tempBadge}</div>
+                      </td>
+                      <td><span class="pill ${st.cls}">${escapeHtml(st.label)}</span></td>
                       <td>${handoverCell(s)}</td>
                       <td style="display:flex;gap:6px;flex-wrap:wrap;">
                         <button class="btn" onclick="adjustStock('${s.id}', -1)">-1 Pakai</button>
                         <button class="btn" onclick="adjustStock('${s.id}', 10)">+10 Stok</button>
+                        <button class="btn" onclick="toggleQuarantineSupply('${s.id}')">${s.quarantined ? "Lepas Karantina" : "Karantina"}</button>
+                        <button class="btn" onclick="openSupplyDetail('${s.id}')">Detail</button>
                         <button class="btn" onclick="openEditModal('pharmacy', '${s.id}')">Edit</button>
                       </td>
                     </tr>
                   `;
-                }).join("") : `<tr><td colspan="7" class="empty">Belum ada data farmasi.</td></tr>`}
+                }).join("") : `<tr><td colspan="8" class="empty">Belum ada data farmasi.</td></tr>`}
               </tbody>
             </table>
           </div>
@@ -1022,10 +1179,21 @@
     window.adjustStock = function (id, delta) {
       const s = state.supplies.find((x) => x.id === id);
       if (!s) return;
-      s.qty = Math.max(0, s.qty + delta);
+      s.qty = Math.max(0, (Number(s.qty) || 0) + delta);
       s.eventTime = nowLocalInputValue();
       const actionLabel = delta > 0 ? `+${delta} stok` : `${delta} pakai`;
-      addNotification(`Stok item ${s.name} (${s.id}) diubah (${actionLabel}), sisa ${s.qty}.`);
+      addNotification(`Stok item ${s.name} (${s.id}) diubah (${actionLabel}), sisa ${s.qty} ${s.unit || ""}.`);
+      saveState();
+      renderKPIs();
+      renderTab();
+    };
+
+    window.toggleQuarantineSupply = function (id) {
+      const s = state.supplies.find((x) => x.id === id);
+      if (!s) return;
+      s.quarantined = !Boolean(s.quarantined);
+      s.eventTime = nowLocalInputValue();
+      addNotification(`Status karantina item ${s.name} (${s.id}) diubah menjadi ${s.quarantined ? "Karantina" : "Lepas Karantina"}.`);
       saveState();
       renderKPIs();
       renderTab();
@@ -1082,6 +1250,42 @@
       `;
       document.getElementById("cancelModalBtn").addEventListener("click", () => dialog.close());
     }
+
+    window.openSupplyDetail = function (id) {
+      const raw = state.supplies.find((x) => x.id === id);
+      if (!raw) return;
+      const s = normalizeSupplyItem(raw);
+      const st = getPharmacyItemStatus(s);
+      modalContext = { mode: "detail", tab: "pharmacy", id };
+      modalTitle.textContent = `Detail Farmasi — ${s.id}`;
+      modalFields.innerHTML = `
+        <div class="detail-card">
+          <div><strong>ID Item:</strong> ${escapeHtml(s.id)}</div>
+          <div><strong>Kode SKU / GTIN:</strong> ${escapeHtml(s.sku || "-")}</div>
+          <div><strong>Nama Generik / Dagang:</strong> ${escapeHtml(s.name)}</div>
+          <div><strong>Kategori / Risiko:</strong> ${escapeHtml(s.category)} · Satuan: ${escapeHtml(s.unit)}</div>
+          <div><strong>Nomor Batch / Lot:</strong> ${escapeHtml(s.batchNo || "-")}</div>
+          <div><strong>Tanggal Kedaluwarsa (FEFO):</strong> ${escapeHtml(formatDateOnly(s.expiryDate))} (${escapeHtml(st.exp.label)})</div>
+          <div><strong>Stok / Minimum / Maksimum:</strong> ${s.qty} / ${s.min} / ${s.maxQty > 0 ? s.maxQty : "-"} ${escapeHtml(s.unit)}</div>
+          <div><strong>Penyimpanan:</strong> ${escapeHtml(s.storage || "-")}</div>
+          <div><strong>Target Suhu:</strong> ${escapeHtml(s.tempRange || "-")} · Status Suhu: ${escapeHtml(s.tempStatus)}</div>
+          <div><strong>Status Item:</strong> ${escapeHtml(st.label)}${s.quarantined ? " (Dikarantina)" : ""}</div>
+          <div><strong>Penanggung Jawab:</strong> ${escapeHtml(s.picName || "-")}</div>
+          <div><strong>Waktu Kejadian / Pencatatan:</strong> ${escapeHtml(formatDateTime(s.eventTime))}</div>
+          <div><strong>Catatan Serah Terima:</strong> ${escapeHtml(s.handoverNote || "-")}</div>
+        </div>
+      `;
+      modalFoot.innerHTML = `
+        <button type="button" class="btn" id="closeDetailBtn">Tutup</button>
+        <button type="button" class="btn btn-primary" id="editFromDetailBtn">Edit Item</button>
+      `;
+      document.getElementById("closeDetailBtn").addEventListener("click", () => dialog.close());
+      document.getElementById("editFromDetailBtn").addEventListener("click", () => {
+        dialog.close();
+        window.openEditModal("pharmacy", s.id);
+      });
+      dialog.showModal();
+    };
 
     window.openPatientDetail = function (id) {
       const p = state.patients.find((x) => x.id === id);
@@ -1181,14 +1385,42 @@
         `;
       }
       if (tab === "pharmacy") {
+        const s = normalizeSupplyItem(item);
         return `
-          <div class="field"><label>Nama Item</label><input name="name" value="${escapeHtml(item.name || "")}" required /></div>
           <div class="grid-2">
-            <div class="field"><label>Stok</label><input type="number" name="qty" min="0" value="${escapeHtml(item.qty ?? 0)}" required /></div>
-            <div class="field"><label>Minimum</label><input type="number" name="min" min="0" value="${escapeHtml(item.min ?? 0)}" required /></div>
+            <div class="field"><label>Kode SKU / GTIN</label><input name="sku" value="${escapeHtml(s.sku)}" placeholder="Contoh: 899..." /></div>
+            <div class="field"><label>Nama Item (Generik / Dagang)</label><input name="name" value="${escapeHtml(s.name)}" required /></div>
           </div>
-          <div class="field"><label>Suhu / Penyimpanan</label><input name="storage" value="${escapeHtml(item.storage || "")}" required /></div>
-          ${commonHandoverFields(item, true, true)}
+          <div class="grid-2">
+            <div class="field"><label>Kategori & Risiko</label>
+              <select name="category">
+                ${PHARMACY_CATEGORIES.map((c) => `<option value="${escapeHtml(c)}" ${s.category === c ? "selected" : ""}>${escapeHtml(c)}</option>`).join("")}
+              </select>
+            </div>
+            <div class="field"><label>Satuan Dasar</label><input name="unit" value="${escapeHtml(s.unit)}" placeholder="Ampul, Vial, Box, PCS..." required /></div>
+          </div>
+          <div class="grid-2">
+            <div class="field"><label>Nomor Batch / Lot</label><input name="batchNo" value="${escapeHtml(s.batchNo)}" placeholder="Nomor lot pabrikan" /></div>
+            <div class="field"><label>Tanggal Kedaluwarsa (FEFO)</label><input type="date" name="expiryDate" value="${escapeHtml(s.expiryDate)}" /></div>
+          </div>
+          <div class="grid-3">
+            <div class="field"><label>Stok</label><input type="number" name="qty" min="0" value="${escapeHtml(s.qty)}" required /></div>
+            <div class="field"><label>Minimum</label><input type="number" name="min" min="0" value="${escapeHtml(s.min)}" required /></div>
+            <div class="field"><label>Maksimum</label><input type="number" name="maxQty" min="0" value="${escapeHtml(s.maxQty)}" /></div>
+          </div>
+          <div class="grid-3">
+            <div class="field"><label>Lokasi Penyimpanan</label><input name="storage" value="${escapeHtml(s.storage)}" placeholder="Gudang / Depo / Chiller" required /></div>
+            <div class="field"><label>Target Suhu</label><input name="tempRange" value="${escapeHtml(s.tempRange)}" placeholder="Contoh: 2°C – 8°C" /></div>
+            <div class="field"><label>Status Suhu Cold-Chain</label>
+              <select name="tempStatus">
+                <option value="normal" ${s.tempStatus === "normal" ? "selected" : ""}>Suhu Normal</option>
+                <option value="excursion" ${s.tempStatus === "excursion" ? "selected" : ""}>Ekskursi Suhu</option>
+                <option value="none" ${s.tempStatus === "none" ? "selected" : ""}>Non Cold-Chain</option>
+              </select>
+            </div>
+          </div>
+          <div class="field"><label>Petugas Penanggung Jawab</label><input name="picName" value="${escapeHtml(s.picName)}" placeholder="Nama apoteker / petugas logistik" /></div>
+          ${commonHandoverFields(s, true, true)}
         `;
       }
       if (tab === "referrals") {
@@ -1386,27 +1618,36 @@
           }
         }
       } else if (tab === "pharmacy") {
+        const payload = {
+          sku: (data.sku || "").trim(),
+          name: data.name.trim(),
+          category: data.category || "Obat Umum",
+          unit: (data.unit || "Unit").trim(),
+          batchNo: (data.batchNo || "").trim(),
+          expiryDate: data.expiryDate || "",
+          qty: Number(data.qty),
+          min: Number(data.min),
+          maxQty: Number(data.maxQty || 0),
+          storage: data.storage.trim(),
+          tempRange: (data.tempRange || "").trim(),
+          tempStatus: data.tempStatus || "normal",
+          picName: (data.picName || "").trim(),
+          eventTime: data.eventTime || nowLocalInputValue(),
+          handoverNote: (data.handoverNote || "").trim()
+        };
+
         if (mode === "add") {
           const medId = `MED-${Date.now().toString().slice(-4)}`;
-          state.supplies.unshift({
+          state.supplies.unshift(normalizeSupplyItem({
             id: medId,
-            name: data.name.trim(),
-            qty: Number(data.qty),
-            min: Number(data.min),
-            storage: data.storage.trim(),
-            eventTime: data.eventTime || nowLocalInputValue(),
-            handoverNote: (data.handoverNote || "").trim()
-          });
-          addNotification(`Item farmasi ${data.name.trim()} (${medId}) ditambahkan (stok ${Number(data.qty)}).`);
+            quarantined: false,
+            ...payload
+          }));
+          addNotification(`Item farmasi ${payload.name} (${medId}) ditambahkan (stok ${payload.qty} ${payload.unit}).`);
         } else {
           const item = state.supplies.find((x) => x.id === id);
           if (item) {
-            item.name = data.name.trim();
-            item.qty = Number(data.qty);
-            item.min = Number(data.min);
-            item.storage = data.storage.trim();
-            item.eventTime = data.eventTime || item.eventTime;
-            item.handoverNote = (data.handoverNote || "").trim();
+            Object.assign(item, payload);
             addNotification(`Item farmasi ${item.name} (${item.id}) diperbarui.`);
           }
         }
