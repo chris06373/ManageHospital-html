@@ -779,6 +779,7 @@
       .no-print { display: none !important; }
     }
   </style>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
 </head>
 <body>
   <header>
@@ -860,6 +861,7 @@
     </form>
   </dialog>
 
+  <input type="file" id="excelUploadInput" accept=".xlsx,.xls,.csv" style="display:none" />
   <script>
     const ROLES = [
       "Kasir",
@@ -895,6 +897,199 @@
 
     const STORAGE_KEY = "cjtech_rs_sys_adm_v5";
     const PAGE_SIZE = 5;
+
+    const CATEGORY_SKU_CODE = {
+      "Obat Umum": "10",
+      "Cold-Chain": "20",
+      "High-Alert": "30",
+      "LASA": "40",
+      "Narkotika/Psikotropika": "50",
+      "BMHP": "60",
+      "Cairan Infus": "70"
+    };
+
+    function computeGtin13CheckDigit(base12) {
+      let sum = 0;
+      for (let i = 0; i < 12; i++) {
+        const digit = Number(base12[i]) || 0;
+        sum += (i % 2 === 0) ? digit : digit * 3;
+      }
+      return String((10 - (sum % 10)) % 10);
+    }
+
+    function generateAutoSkuGtin(category = "Obat Umum") {
+      const catCode = CATEGORY_SKU_CODE[category] || "10";
+      const existingSkus = new Set(state.supplies.map((s) => String(s.sku || "").trim()));
+      let seq = state.supplies.length + 1;
+      while (true) {
+        const seqStr = String(seq).padStart(7, "0").slice(-7);
+        const base12 = `899${catCode}${seqStr}`;
+        const candidate = `${base12}${computeGtin13CheckDigit(base12)}`;
+        if (!existingSkus.has(candidate)) return candidate;
+        seq += 1;
+      }
+    }
+
+    function excelToolbarButtons(tabKey) {
+      if (tabKey === "referrals") return "";
+      return `
+        <button type="button" class="btn" onclick="downloadMenuExcel('${tabKey}')">⬇ Download Excel</button>
+        <button type="button" class="btn" onclick="triggerMenuExcelUpload('${tabKey}')">⬆ Upload Excel</button>
+      `;
+    }
+
+    function normalizeExcelDate(val) {
+      if (!val) return "";
+      if (typeof val === "number") {
+        const utcDays = Math.floor(val - 25569);
+        const dt = new Date(utcDays * 86400 * 1000);
+        if (!Number.isNaN(dt.getTime())) return dt.toISOString().slice(0, 10);
+      }
+      const str = String(val).trim();
+      if (/^\d{4}-\d{2}-\d{2}/.test(str)) return str.slice(0, 10);
+      const parsed = new Date(str);
+      if (!Number.isNaN(parsed.getTime())) return parsed.toISOString().slice(0, 10);
+      return "";
+    }
+
+    window.downloadMenuExcel = function (tab) {
+      if (tab === "referrals") return;
+      let sheetName = "Data";
+      let fileName = `CJTech_RS_${tab}_${todayDateParts().dateStr}.xlsx`;
+      let rows = [];
+
+      if (tab === "triage") {
+        sheetName = "Triase_Pasien";
+        fileName = `Triase_Pasien_${todayDateParts().dateStr}.xlsx`;
+        rows = state.patients.length ? state.patients.map((p) => ({
+          "ID Pasien": p.id,
+          "Nama Pasien": p.name,
+          "Triase (red/amber/green)": p.triage,
+          "ID Kamar": p.bedId,
+          "Bangsal / Unit": p.ward,
+          "Dokter Jaga": p.doctorName,
+          "Suster Jaga": p.nurseName,
+          "Status (active/discharged)": p.status,
+          "Waktu Kejadian (YYYY-MM-DDTHH:mm)": p.eventTime,
+          "Catatan Serah Terima": p.handoverNote || ""
+        })) : [{
+          "ID Pasien": "",
+          "Nama Pasien": "Contoh Pasien",
+          "Triase (red/amber/green)": "amber",
+          "ID Kamar": "BD-RM01",
+          "Bangsal / Unit": "IGD",
+          "Dokter Jaga": "dr. Andi",
+          "Suster Jaga": "Ns. Sari",
+          "Status (active/discharged)": "active",
+          "Waktu Kejadian (YYYY-MM-DDTHH:mm)": nowLocalInputValue(),
+          "Catatan Serah Terima": "Observasi tanda vital"
+        }];
+      } else if (tab === "beds") {
+        sheetName = "Manajemen_Bed";
+        fileName = `Manajemen_Bed_${todayDateParts().dateStr}.xlsx`;
+        rows = state.beds.length ? state.beds.map((b) => ({
+          "ID Kamar": b.id,
+          "Bangsal / Unit": b.ward,
+          "Status (free/occupied/cleaning/discharged)": b.status
+        })) : [{
+          "ID Kamar": "BD-RM01",
+          "Bangsal / Unit": "Rawat Inap Umum",
+          "Status (free/occupied/cleaning/discharged)": "free"
+        }];
+      } else if (tab === "pharmacy") {
+        sheetName = "Farmasi_ColdChain";
+        fileName = `Farmasi_ColdChain_${todayDateParts().dateStr}.xlsx`;
+        rows = state.supplies.length ? state.supplies.map((raw) => {
+          const s = normalizeSupplyItem(raw);
+          return {
+            "ID Item": s.id,
+            "Kode SKU / GTIN": s.sku || generateAutoSkuGtin(s.category),
+            "Nama Item": s.name,
+            "Kategori": s.category,
+            "Satuan": s.unit,
+            "Nomor Batch": s.batchNo,
+            "Tanggal Kedaluwarsa (YYYY-MM-DD)": s.expiryDate,
+            "Stok": s.qty,
+            "Minimum": s.min,
+            "Maksimum": s.maxQty,
+            "Lokasi Penyimpanan": s.storage,
+            "Target Suhu": s.tempRange,
+            "Status Suhu (normal/excursion/none)": s.tempStatus,
+            "Karantina (Ya/Tidak)": s.quarantined ? "Ya" : "Tidak",
+            "Jenis Transaksi": s.txType,
+            "No Dokumen / Referensi": s.docRef,
+            "Pemasok / Unit Asal-Tujuan": s.sourceDest
+          };
+        }) : [{
+          "ID Item": "",
+          "Kode SKU / GTIN": generateAutoSkuGtin("Obat Umum"),
+          "Nama Item": "Paracetamol 500mg Tablet",
+          "Kategori": "Obat Umum",
+          "Satuan": "Box",
+          "Nomor Batch": "BATCH-001",
+          "Tanggal Kedaluwarsa (YYYY-MM-DD)": "2027-12-31",
+          "Stok": 100,
+          "Minimum": 20,
+          "Maksimum": 200,
+          "Lokasi Penyimpanan": "Gudang Farmasi",
+          "Target Suhu": "15°C - 25°C",
+          "Status Suhu (normal/excursion/none)": "none",
+          "Karantina (Ya/Tidak)": "Tidak",
+          "Jenis Transaksi": "Penerimaan Stok (PO)",
+          "No Dokumen / Referensi": "PO-2026-001",
+          "Pemasok / Unit Asal-Tujuan": "PT Kimia Farma"
+        }];
+      } else if (tab === "staff") {
+        sheetName = "SDM_Shift";
+        fileName = `SDM_Shift_${todayDateParts().dateStr}.xlsx`;
+        rows = state.staff.length ? state.staff.map((st) => ({
+          "ID Staf": st.id,
+          "Nama Staf": st.name,
+          "Peran": st.role,
+          "Status (onduty/oncall/off)": st.status,
+          "Waktu Jaga Dari (YYYY-MM-DDTHH:mm)": st.shiftStart || "",
+          "Waktu Jaga Sampai (YYYY-MM-DDTHH:mm)": st.shiftEnd || "",
+          "Informasi Libur": st.offInfo || ""
+        })) : [{
+          "ID Staf": "",
+          "Nama Staf": "dr. Budi Santoso",
+          "Peran": "Dokter Jaga",
+          "Status (onduty/oncall/off)": "onduty",
+          "Waktu Jaga Dari (YYYY-MM-DDTHH:mm)": getOfficialShiftRange("Dokter Jaga").start,
+          "Waktu Jaga Sampai (YYYY-MM-DDTHH:mm)": getOfficialShiftRange("Dokter Jaga").end,
+          "Informasi Libur": ""
+        }];
+      }
+
+      if (window.XLSX) {
+        const ws = XLSX.utils.json_to_sheet(rows);
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, sheetName);
+        XLSX.writeFile(wb, fileName);
+      } else {
+        const headers = Object.keys(rows[0] || {});
+        const csv = [
+          headers.join(","),
+          ...rows.map((r) => headers.map((h) => `"${String(r[h] ?? "").replace(/"/g, '""')}"`).join(","))
+        ].join("\n");
+        const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(blob);
+        link.download = fileName.replace(".xlsx", ".csv");
+        link.click();
+      }
+      addNotification(`Export Excel menu ${sheetName} (${rows.length} baris) berhasil diunduh.`);
+      saveState();
+    };
+
+    let pendingUploadTab = null;
+    window.triggerMenuExcelUpload = function (tab) {
+      if (tab === "referrals") return;
+      pendingUploadTab = tab;
+      const input = document.getElementById("excelUploadInput");
+      input.value = "";
+      input.click();
+    };
 
     function nowLocalInputValue() {
       const d = new Date();
@@ -1283,6 +1478,7 @@
             <h2 class="panel-title">Triase & Pasien</h2>
             <div class="toolbar">
               <input class="search-input" id="searchBox" value="${escapeHtml(searchQuery)}" placeholder="Cari nama, ID, unit, atau catatan..." />
+              ${excelToolbarButtons("triage")}
               <button class="btn btn-primary" id="openAddBtn" ${check.canAdmit ? "" : "disabled"}>+ Registrasi Pasien</button>
             </div>
           </div>
@@ -1351,6 +1547,7 @@
             <h2 class="panel-title">Manajemen Bed</h2>
             <div class="toolbar">
               <input class="search-input" id="searchBox" value="${escapeHtml(searchQuery)}" placeholder="Cari ID kamar atau unit..." />
+              ${excelToolbarButtons("beds")}
               <button class="btn btn-primary" id="openAddBtn">+ Tambah Bed</button>
             </div>
           </div>
@@ -1405,6 +1602,7 @@
             <h2 class="panel-title">Farmasi & Cold-Chain</h2>
             <div class="toolbar">
               <input class="search-input" id="searchBox" value="${escapeHtml(searchQuery)}" placeholder="Cari SKU, batch, item, kategori, atau penyimpanan..." />
+              ${excelToolbarButtons("pharmacy")}
               <button class="btn btn-primary" id="openAddBtn">+ Tambah Item</button>
             </div>
           </div>
@@ -1543,6 +1741,7 @@
             <h2 class="panel-title">SDM & Shift</h2>
             <div class="toolbar">
               <input class="search-input" id="searchBox" value="${escapeHtml(searchQuery)}" placeholder="Cari nama, peran, atau jadwal..." />
+              ${excelToolbarButtons("staff")}
               <button class="btn btn-primary" id="openAddBtn">+ Atur Shift</button>
             </div>
           </div>
@@ -1833,9 +2032,10 @@
       }
       if (tab === "pharmacy") {
         const s = normalizeSupplyItem(item);
+        const autoSku = s.sku || generateAutoSkuGtin(s.category);
         return `
           <div class="grid-2">
-            <div class="field"><label>Kode SKU / GTIN</label><input name="sku" value="${escapeHtml(s.sku)}" placeholder="Contoh: 899..." /></div>
+            <div class="field"><label>Kode SKU / GTIN (Otomatis)</label><input name="sku" id="pharmSkuInput" value="${escapeHtml(autoSku)}" placeholder="Otomatis GTIN-13" /></div>
             <div class="field"><label>Nama Item (Generik / Dagang)</label><input name="name" value="${escapeHtml(s.name)}" required /></div>
           </div>
           <div class="grid-2">
@@ -1987,6 +2187,15 @@
       modalTitle.textContent = titleMap[state.activeTab] || "Form";
       modalFields.innerHTML = buildFormForTab(state.activeTab, {}, false);
       if (state.activeTab === "staff") bindStaffModalListeners();
+      if (state.activeTab === "pharmacy") {
+        const catSel = modalFields.querySelector('select[name="category"]');
+        const skuInp = document.getElementById("pharmSkuInput");
+        if (catSel && skuInp) {
+          catSel.addEventListener("change", () => {
+            skuInp.value = generateAutoSkuGtin(catSel.value);
+          });
+        }
+      }
       dialog.showModal();
     }
 
@@ -2072,8 +2281,9 @@
           }
         }
       } else if (tab === "pharmacy") {
+        const catVal = data.category || "Obat Umum";
         const payload = {
-          sku: (data.sku || "").trim(),
+          sku: (data.sku || "").trim() || generateAutoSkuGtin(catVal),
           name: data.name.trim(),
           category: data.category || "Obat Umum",
           unit: (data.unit || "Unit").trim(),
@@ -2173,7 +2383,150 @@
       state.envMode = state.envMode === "outdoor" ? "indoor" : "outdoor";
       addNotification(`Mode tampilan diubah ke ${state.envMode === "outdoor" ? "Outdoor" : "Indoor"}.`);
       saveState();
-      applyEnvMode();
+      document.getElementById("excelUploadInput").addEventListener("change", async (e) => {
+      const file = e.target.files && e.target.files[0];
+      const tab = pendingUploadTab;
+      if (!file || !tab || tab === "referrals") return;
+
+      try {
+        if (!window.XLSX) {
+          alert("Pustaka Excel (SheetJS) belum termuat. Pastikan koneksi internet aktif saat memuat halaman.");
+          return;
+        }
+        const buf = await file.arrayBuffer();
+        const wb = XLSX.read(buf, { type: "array" });
+        const firstSheet = wb.Sheets[wb.SheetNames[0]];
+        const rows = XLSX.utils.sheet_to_json(firstSheet, { defval: "" });
+
+        if (!rows.length) {
+          alert("File Excel kosong.");
+          return;
+        }
+
+        let importedCount = 0;
+
+        if (tab === "beds") {
+          rows.forEach((r) => {
+            const ward = String(r["Bangsal / Unit"] || r["Bangsal"] || "").trim();
+            if (!ward) return;
+            const rawStatus = String(r["Status (free/occupied/cleaning/discharged)"] || r["Status"] || "free").toLowerCase().trim();
+            const status = ["free", "occupied", "cleaning", "discharged"].includes(rawStatus) ? rawStatus : "free";
+            const id = String(r["ID Kamar"] || "").trim() || nextBedId();
+            const existing = state.beds.find((b) => b.id === id);
+            if (existing) {
+              existing.ward = ward;
+              existing.status = status;
+              existing.eventTime = nowLocalInputValue();
+            } else {
+              state.beds.unshift({ id, ward, status, eventTime: nowLocalInputValue() });
+            }
+            importedCount++;
+          });
+        } else if (tab === "staff") {
+          rows.forEach((r) => {
+            const name = String(r["Nama Staf"] || r["Nama"] || "").trim();
+            if (!name) return;
+            const roleRaw = String(r["Peran"] || ROLES[0]).trim();
+            const role = ROLES.includes(roleRaw) ? roleRaw : ROLES[0];
+            const stRaw = String(r["Status (onduty/oncall/off)"] || r["Status"] || "onduty").toLowerCase().trim();
+            const status = ["onduty", "oncall", "off"].includes(stRaw) ? stRaw : "onduty";
+            const official = getOfficialShiftRange(role);
+            const shiftStart = String(r["Waktu Jaga Dari (YYYY-MM-DDTHH:mm)"] || "").trim() || official.start;
+            const shiftEnd = String(r["Waktu Jaga Sampai (YYYY-MM-DDTHH:mm)"] || "").trim() || official.end;
+            const offInfo = String(r["Informasi Libur"] || "").trim();
+            const id = String(r["ID Staf"] || "").trim() || `ST-${Date.now().toString().slice(-4)}-${importedCount}`;
+            const existing = state.staff.find((s) => s.id === id);
+            if (existing) {
+              Object.assign(existing, { name, role, status, shiftStart, shiftEnd, offInfo, eventTime: nowLocalInputValue() });
+            } else {
+              state.staff.unshift({ id, name, role, status, shiftStart, shiftEnd, offInfo, eventTime: nowLocalInputValue() });
+            }
+            importedCount++;
+          });
+        } else if (tab === "pharmacy") {
+          rows.forEach((r) => {
+            const name = String(r["Nama Item"] || "").trim();
+            if (!name) return;
+            const catRaw = String(r["Kategori"] || "Obat Umum").trim();
+            const category = PHARMACY_CATEGORIES.includes(catRaw) ? catRaw : "Obat Umum";
+            const skuInput = String(r["Kode SKU / GTIN"] || r["SKU"] || "").trim();
+            const sku = skuInput || generateAutoSkuGtin(category);
+            const tempRaw = String(r["Status Suhu (normal/excursion/none)"] || "normal").toLowerCase().trim();
+            const tempStatus = ["normal", "excursion", "none"].includes(tempRaw) ? tempRaw : "normal";
+            const qRaw = String(r["Karantina (Ya/Tidak)"] || "").toLowerCase().trim();
+            const quarantined = qRaw === "ya" || qRaw === "true" || qRaw === "1";
+
+            const payload = normalizeSupplyItem({
+              id: String(r["ID Item"] || "").trim() || `MED-${Date.now().toString().slice(-4)}-${importedCount}`,
+              sku,
+              name,
+              category,
+              unit: String(r["Satuan"] || "Unit").trim(),
+              batchNo: String(r["Nomor Batch"] || "").trim(),
+              expiryDate: normalizeExcelDate(r["Tanggal Kedaluwarsa (YYYY-MM-DD)"]),
+              qty: Number(r["Stok"]) || 0,
+              min: Number(r["Minimum"]) || 0,
+              maxQty: Number(r["Maksimum"]) || 0,
+              storage: String(r["Lokasi Penyimpanan"] || "Gudang Farmasi").trim(),
+              tempRange: String(r["Target Suhu"] || "").trim(),
+              tempStatus,
+              quarantined,
+              txType: String(r["Jenis Transaksi"] || "Penerimaan Stok (PO)").trim(),
+              docRef: String(r["No Dokumen / Referensi"] || "").trim(),
+              sourceDest: String(r["Pemasok / Unit Asal-Tujuan"] || "").trim()
+            });
+
+            const existing = state.supplies.find((s) => s.id === payload.id || (s.sku && s.sku === payload.sku));
+            if (existing) {
+              Object.assign(existing, { ...payload, id: existing.id });
+            } else {
+              state.supplies.unshift(payload);
+            }
+            importedCount++;
+          });
+        } else if (tab === "triage") {
+          rows.forEach((r) => {
+            const name = String(r["Nama Pasien"] || "").trim();
+            if (!name) return;
+            const triRaw = String(r["Triase (red/amber/green)"] || "green").toLowerCase().trim();
+            const triage = ["red", "amber", "green"].includes(triRaw) ? triRaw : "green";
+            const stRaw = String(r["Status (active/discharged)"] || "active").toLowerCase().trim();
+            const status = ["active", "discharged"].includes(stRaw) ? stRaw : "active";
+            const bedId = String(r["ID Kamar"] || "-").trim();
+            const ward = String(r["Bangsal / Unit"] || "IGD").trim();
+            const doctorName = String(r["Dokter Jaga"] || "-").trim();
+            const nurseName = String(r["Suster Jaga"] || "-").trim();
+            const eventTime = String(r["Waktu Kejadian (YYYY-MM-DDTHH:mm)"] || "").trim() || nowLocalInputValue();
+            const handoverNote = String(r["Catatan Serah Terima"] || "").trim();
+            const id = String(r["ID Pasien"] || "").trim() || `PT-${Date.now().toString().slice(-4)}-${importedCount}`;
+
+            const existing = state.patients.find((p) => p.id === id);
+            if (existing) {
+              Object.assign(existing, { name, triage, bedId, ward, doctorName, nurseName, status, eventTime, handoverNote });
+            } else {
+              state.patients.unshift({ id, name, triage, bedId, ward, doctorName, nurseName, status, eventTime, handoverNote });
+              if (status === "active") {
+                const bed = state.beds.find((b) => b.id === bedId && b.status === "free");
+                if (bed) {
+                  bed.status = "occupied";
+                  bed.eventTime = eventTime;
+                }
+              }
+            }
+            importedCount++;
+          });
+        }
+
+        addNotification(`Upload Excel menu ${tab}: ${importedCount} data berhasil diproses dari ${file.name}.`);
+        saveState();
+        renderKPIs();
+        renderTab();
+      } catch (err) {
+        alert(`Gagal membaca file Excel: ${err.message}`);
+      }
+    });
+
+    applyEnvMode();
     });
 
     document.querySelectorAll(".lang-btn").forEach((btn) => {
